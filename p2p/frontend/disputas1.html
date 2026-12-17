@@ -65,11 +65,11 @@
     ? window.SEGURIDAD_GUARD.requireAdmin({
         userLoginPath: "/CriptoBendicion/login",
         adminLoginPath: "/CriptoBendicion/admin/login",
-        allowedAdminIds: ["001", "jonatan salazar"],
+        allowedAdminIds: ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"],
       })
     : String(localStorage.getItem("user_id") || "").trim();
   const adminIdNormalized = String(adminId || "").trim().toLowerCase();
-  if (!adminId || !["001", "jonatan salazar"].includes(adminIdNormalized)) {
+  if (!adminId || !["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"].includes(adminIdNormalized)) {
     window.location.href = "/CriptoBendicion/admin/login";
     throw new Error("Sesion admin requerida");
   }

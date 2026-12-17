@@ -79,7 +79,7 @@
     var cfg = options || {};
     var adminLoginPath = cfg.adminLoginPath || "/CriptoBendicion/admin/login";
     var userLoginPath = cfg.userLoginPath || "/CriptoBendicion/login";
-    var allowedAdminIds = (cfg.allowedAdminIds || ["001", "jonatan salazar"]).map(normalizeId);
+    var allowedAdminIds = (cfg.allowedAdminIds || ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"]).map(normalizeId);
 
     var userId = requireLogin({ loginPath: userLoginPath });
     if (!userId) return "";
@@ -95,7 +95,7 @@
     var cfg = options || {};
     var adminLoginPath = cfg.adminLoginPath || "/CriptoBendicion/admin/login";
     var userLoginPath = cfg.userLoginPath || "/CriptoBendicion/login";
-    var allowedAdminIds = (cfg.allowedAdminIds || ["001", "jonatan salazar"]).map(normalizeId);
+    var allowedAdminIds = (cfg.allowedAdminIds || ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"]).map(normalizeId);
 
     return requireLoginAsync({ loginPath: userLoginPath }).then(function (userId) {
       if (!userId) return "";

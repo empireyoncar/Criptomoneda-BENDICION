@@ -22,4 +22,4 @@ jobs:
     - name: Actualizar código en el servidor
       run: |
         ssh -p 2222 empire@empireyoncar.duckdns.org "
-          cd ~/Documentos/github/Criptomoneda-BENDICION && git pull"
+          cd ~/proyectos/Criptomoneda-BENDICION && git pull origin main"

@@ -120,7 +120,7 @@
       background: #2b3139;
     }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <!-- <script src="/CriptoBendicion/seguridad/guard.js"></script> -->
 </head>
 
 <body>
@@ -249,12 +249,15 @@
     return "/CriptoBendicion/admin/";
   }
 
-  const adminUserId = window.SEGURIDAD_GUARD.requireAdmin({ allowedAdminIds: ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"] });
-  document.getElementById("user_id").textContent = adminUserId;
+  // PRUEBA TEMPORAL: no ejecutar la validación antigua.
+  const adminUserId = "";
 
-  document.getElementById("btnBackAdmin").onclick = () => {
-    window.location.href = resolveCentralAdminUrl();
-  };
+  // Desactivar las operaciones mientras se prueba la interfaz.
+  document.querySelectorAll("button").forEach(button => {
+      if (button.id !== "btnBackAdmin") {
+          button.disabled = true;
+      }
+  });
 
   // Cargar balance del usuario
     async function loadBalance() {
@@ -345,10 +348,10 @@ async function loadSupply() {
 }
 
 document.getElementById("btnLoadSupply").onclick = loadSupply;
-loadSupply();
+//loadSupply();
   // Cargar automáticamente al abrir
-  loadDonValue();
-  loadBalance();
+  //loadDonValue();
+  //loadBalance();
 
       // TRANSFERIR DON
       document.getElementById("btnTransfer").onclick = async () => {

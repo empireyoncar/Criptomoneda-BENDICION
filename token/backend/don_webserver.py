@@ -53,7 +53,7 @@ def verificar_admin_central():
 
     try:
         respuesta = requests.get(
-            "http://admin_api:5010/CriptoBendicion/admin/session",
+            "http://admin_web:5011/CriptoBendicion/admin/session",
             cookies={"session": cookie},
             timeout=3,
             allow_redirects=False

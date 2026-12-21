@@ -43,6 +43,20 @@ def require_admin(func):
         return func(*args, **kwargs)
     return wrapper
 
+#============================================================
+#   SESIÓN DE ADMINISTRADOR
+#===========================================================
+@app.get("/CriptoBendicion/admin/session")
+def admin_session():
+    user_id = session.get("user_id")
+
+    if not user_id or not is_admin(user_id):
+        return jsonify({"error": "No autorizado"}), 401
+
+    return jsonify({
+        "user_id": user_id,
+        "is_admin": True
+    }), 200
 # ============================================================
 #   LOGIN
 # ============================================================

@@ -1,0 +1,15 @@
+[33mb253dde[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m quite la seguridad a don
+[33medfd904[m he reemplazado el admin viejo por el nuevo
+[33mb541282[m permitir nuevo admin
+[33m4484c88[m actualizacion de deploy
+[33m3eeff80[m hola estoy verificando el funcionamiento de workflows
+[33mce225c8[m induccion al mundo CriptoBendicion
+[33m41f9161[m comentario en kyc verificacion de telefono
+[33m86cb2d2[m Add Google profile completion step in KYC with local password setup
+[33m2ad8083[m Fix blockchain startup path and KYC admin direct-mode auth flow
+[33m959116f[m Fix usuarios Dockerfile to install bcrypt via requirements
+[33m1dbc743[m Fix register API: add endpoints to usuarios_webserver, improve endpoint discovery in register.html
+[33m3eed421[m Fix register button flow and enforce 20-char password validation
+[33m6e95118[m Support direct admin ports for API, KYC, and DON navigation
+[33m1ab0da1[m Fix import resolution for seguridad and blockchain modules
+[33mbc65e7d[m Fix admin panel API wiring, robust JSON handling, and KYC/DON guard routes

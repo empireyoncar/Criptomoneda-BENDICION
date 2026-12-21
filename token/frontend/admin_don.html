@@ -232,6 +232,8 @@
 </div>
 
 <!-- 🔥 SCRIPTS -->
+<script id="admin-data" type="application/json">{{ admin_user_id | tojson }}</script>
+
 <script>
   function resolveDonApiBase() {
     if (window.location.port === "5009") {
@@ -248,10 +250,10 @@
     }
     return "/CriptoBendicion/admin/";
   }
-
-  const adminUserId = window.SEGURIDAD_GUARD.requireAdmin({ allowedAdminIds: ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"] });
-  document.getElementById("user_id").textContent = adminUserId;
-
+  
+  const adminUserId = JSON.parse(
+    document.getElementById("admin-data").textContent
+  );  document.getElementById("user_id").textContent = adminUserId;
   document.getElementById("btnBackAdmin").onclick = () => {
     window.location.href = resolveCentralAdminUrl();
   };

@@ -1,3 +1,4 @@
+import requests
 from flask import Flask, render_template, request, redirect, send_file
 from flask_cors import CORS
 from jinja2 import FileSystemLoader, ChoiceLoader
@@ -43,16 +44,54 @@ def don_dashboard():
 def don_panel():
     return render_template("panel_don.html")
 
+# verificacion de admin central
+def verificar_admin_central():
+    cookie = request.cookies.get("session")
+
+    if not cookie:
+        return None
+
+    try:
+        respuesta = requests.get(
+            "http://admin_web:5011/CriptoBendicion/admin/session",
+            cookies={"session": cookie},
+            timeout=3,
+            allow_redirects=False
+        )
+
+        if respuesta.status_code != 200:
+            return None
+
+        datos = respuesta.json()
+
+        if datos.get("is_admin") is True:
+            return datos.get("user_id")
+
+    except (requests.RequestException, ValueError):
+        return None
+
+    return None
+    
 @app.route("/don/admin")
 def don_admin():
-    client_ip = request.remote_addr
+    client_ip = request.remote_addr or ""
 
-    # Solo permitir acceso desde la red interna 192.168.x.x
+    # Mantener protección por IP interna
     if not client_ip.startswith("192.168."):
         return "Acceso permitido solo desde la red interna", 403
 
-    return render_template("admin_don.html")
+    # Comprobar sesión administrativa
+    admin_user_id = verificar_admin_central()
 
+    if not admin_user_id:
+        return redirect(
+            "http://192.168.1.250:5011/CriptoBendicion/admin/login"
+        )
+
+    return render_template(
+        "admin_don.html",
+        admin_user_id=admin_user_id
+    )
 
 @app.route("/don/admin/history")
 def don_admin_history():

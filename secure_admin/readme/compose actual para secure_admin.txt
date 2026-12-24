@@ -1,0 +1,57 @@
+Servicios Compose para Secure Admin
+===================================
+
+Añadir los servicios siguientes bajo `services:` en el Compose principal.
+Definir `SECURE_ADMIN_CONFIG_KEY` y `SECURE_ADMIN_TRUSTED_PROXY_CIDRS` en el
+`.env` del servidor, junto al `docker-compose.yml`. La clave Fernet debe
+generarse una vez, guardarse fuera del repositorio y respaldarse de forma
+segura; perderla impide descifrar la configuración persistida.
+
+Generar una clave Fernet en el servidor (no publicar ni compartir la salida):
+
+    python3 -c 'import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())'
+
+Guardar esa salida como `SECURE_ADMIN_CONFIG_KEY` en el `.env`. Para el proxy,
+usar solo la IP/CIDR exacta que Docker observa como peer de Nginx (por ejemplo,
+`172.18.0.1/32`); no confiar en toda la subred Docker ni en toda la LAN.
+
+    secure_admin_api:
+      build: ./secure_admin/backend
+      command: python secure_admin_server.py
+      environment:
+        SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+        SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
+        SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR}"
+      ports:
+        - "127.0.0.1:5023:5023"
+      volumes:
+        - ./secure_admin/backend:/app
+        - secure_admin_config:/data/secure_admin
+      restart: unless-stopped
+      networks:
+        - bendicion_net
+
+    secure_admin_web:
+      build: ./secure_admin/backend
+      command: python secure_admin_webserver.py
+      environment:
+        SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+        SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
+        SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR}"
+      ports:
+        - "127.0.0.1:5022:5022"
+      volumes:
+        - ./secure_admin/backend:/app
+        - ./secure_admin/frontend:/frontend:ro
+        - secure_admin_config:/data/secure_admin
+      restart: unless-stopped
+      networks:
+        - bendicion_net
+
+Añadir bajo `volumes:`:
+
+    secure_admin_config:
+
+La configuración cifrada se crea en el volumen la primera vez que se consulta.
+El valor predeterminado habilita el control IP para redes privadas RFC1918.
+La edición de parámetros se implementará en una fase posterior.

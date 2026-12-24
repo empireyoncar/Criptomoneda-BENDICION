@@ -1,0 +1,156 @@
+"""Foundation tests for secure_admin configuration and service entry points."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from cryptography.fernet import Fernet
+
+BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
+sys.path.insert(0, str(BACKEND_DIR))
+
+import secure_admin_manager
+from secure_admin_config import default_config
+from secure_admin_guard import all_guards_pass
+from secure_admin_server import app as api_app
+from secure_admin_webserver import app as web_app
+
+
+class SecureAdminFoundationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.config_file = Path(self.temp_dir.name) / "config.enc"
+        self.environment = patch.dict(
+            os.environ,
+            {
+                "SECURE_ADMIN_CONFIG_KEY": Fernet.generate_key().decode("ascii"),
+                "SECURE_ADMIN_CONFIG_FILE": str(self.config_file),
+                "SECURE_ADMIN_TRUSTED_PROXY_CIDRS": "172.18.0.1/32",
+            },
+        )
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+        self.addCleanup(self.temp_dir.cleanup)
+
+    def test_encrypted_config_round_trip_and_ciphertext_at_rest(self) -> None:
+        config_key = Fernet.generate_key().decode("ascii")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.enc"
+            with patch.dict(
+                os.environ,
+                {
+                    "SECURE_ADMIN_CONFIG_KEY": config_key,
+                    "SECURE_ADMIN_CONFIG_FILE": str(config_file),
+                },
+            ):
+                settings = {"guards": {"ip": {"enabled": True}}}
+                secure_admin_manager.save_config(settings)
+
+                self.assertEqual(secure_admin_manager.load_config(), settings)
+                self.assertNotIn(b'"enabled"', config_file.read_bytes())
+
+    def test_missing_config_is_initialized_encrypted_with_internal_ip_guard(self) -> None:
+        self.assertEqual(secure_admin_manager.load_config(), default_config())
+        self.assertTrue(self.config_file.is_file())
+        self.assertNotIn(b'"allowed_cidrs"', self.config_file.read_bytes())
+
+    def test_config_without_encryption_key_fails_explicitly(self) -> None:
+        with patch.dict(os.environ, {"SECURE_ADMIN_CONFIG_KEY": ""}):
+            with self.assertRaisesRegex(RuntimeError, "SECURE_ADMIN_CONFIG_KEY"):
+                secure_admin_manager._cipher()
+
+    def test_empty_or_failed_guard_results_are_denied(self) -> None:
+        self.assertFalse(all_guards_pass({}))
+        self.assertFalse(all_guards_pass({"ip": True, "email": False}))
+        self.assertTrue(all_guards_pass({"ip": True, "email": True}))
+        self.assertFalse(all_guards_pass({"ip": 1}))
+
+    def test_ip_guard_allows_private_and_denies_public_ip(self) -> None:
+        client = api_app.test_client()
+        private_response = client.get(
+            "/guards/ip/check",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        public_response = client.get(
+            "/guards/ip/check",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(private_response.status_code, 200)
+        self.assertTrue(private_response.get_json()["allowed"])
+        self.assertEqual(public_response.status_code, 403)
+        self.assertFalse(public_response.get_json()["allowed"])
+
+    def test_ip_guard_accepts_forwarded_ip_only_from_trusted_proxy(self) -> None:
+        response = api_app.test_client().get(
+            "/guards/ip/check",
+            headers={
+                "X-Real-IP": "192.168.1.199",
+                "X-Forwarded-For": "192.168.1.199",
+            },
+            environ_overrides={"REMOTE_ADDR": "172.18.0.1"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["allowed"])
+
+    def test_ip_guard_rejects_spoofed_forwarded_ip_from_untrusted_peer(self) -> None:
+        response = api_app.test_client().get(
+            "/guards/ip/check",
+            headers={"X-Real-IP": "192.168.1.199"},
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(response.get_json()["allowed"])
+
+    def test_frontend_is_denied_server_side_for_public_ip(self) -> None:
+        response = web_app.test_client().get(
+            "/",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(response.get_json()["allowed"])
+
+    def test_ip_toggle_can_disable_ip_policy(self) -> None:
+        config = default_config()
+        config["guards"]["ip"]["enabled"] = False
+        secure_admin_manager.save_config(config)
+        response = api_app.test_client().get(
+            "/guards/ip/check",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["allowed"])
+        self.assertFalse(response.get_json()["enabled"])
+
+    def test_service_health_endpoints(self) -> None:
+        api_response = api_app.test_client().get("/health")
+        web_client = web_app.test_client()
+        web_health_response = web_client.get(
+            "/health",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+        index_response = web_client.get(
+            "/",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        try:
+            self.assertEqual(api_response.status_code, 200)
+            self.assertEqual(web_health_response.status_code, 200)
+            self.assertEqual(index_response.status_code, 200)
+        finally:
+            api_response.close()
+            web_health_response.close()
+            index_response.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

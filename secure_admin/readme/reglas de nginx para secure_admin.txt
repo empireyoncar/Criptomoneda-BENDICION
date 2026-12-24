@@ -1,0 +1,33 @@
+Configuración de Nginx para Secure Admin
+========================================
+
+Las dos ubicaciones deben estar dentro del bloque `server` HTTPS. Mantén estas
+ubicaciones antes de cualquier ubicación general `/CriptoBendicion/`.
+
+    location /CriptoBendicion/secure_admin/ {
+        proxy_pass http://127.0.0.1:5022/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /CriptoBendicion/secure_admin_api/ {
+        proxy_pass http://127.0.0.1:5023/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path / /;
+    }
+
+`proxy_pass` lleva una barra final para retirar el prefijo público y entregar
+al Flask las rutas `/` y `/guards/ip/check`. Los puertos de contenedor solo
+deben publicarse en `127.0.0.1`; Nginx añade la IP de origen y el backend solo
+confía en esa cabecera cuando el peer pertenece a
+`SECURE_ADMIN_TRUSTED_PROXY_CIDRS`.
+
+Validar y recargar después de editar la configuración activa:
+
+    sudo nginx -t
+    sudo systemctl reload nginx

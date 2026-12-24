@@ -1,0 +1,35 @@
+Función de cada archivo del módulo Secure Admin
+================================================
+
+backend/secure_admin_server.py
+  API interna; expone health y la comprobación de política IP.
+
+backend/secure_admin_webserver.py
+  Sirve el frontend y aplica la política IP desde el servidor antes de atender
+  páginas o recursos.
+
+backend/secure_admin_manager.py
+  Cifra y descifra el archivo persistente de configuración con Fernet. Escribe
+  de forma atómica y falla explícitamente si falta la clave o el archivo fue
+  alterado.
+
+backend/secure_admin_config.py
+  Define valores iniciales y lee rutas y variables de entorno. La clave de
+  cifrado solo se recibe desde el entorno del servidor.
+
+backend/secure_admin_guard.py
+  Resuelve la IP cliente confiando en X-Real-IP solo desde un proxy autorizado,
+  valida la IP contra la política cifrada y centraliza decisiones fail-closed.
+
+frontend/guard_ip.js
+  Consulta la API para mostrar el resultado de la comprobación. Es solo UX; no
+  sustituye ni puede anular la comprobación del backend.
+
+frontend/index.html
+  Página inicial temporal del módulo y estado del guard IP.
+
+tests/test_secure_admin_foundation.py
+  Pruebas iniciales del cifrado, guard común y health checks.
+
+backend/Dockerfile y backend/requirements.txt
+  Imagen y dependencias Python para los servicios API y web.

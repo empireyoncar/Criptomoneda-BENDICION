@@ -428,6 +428,47 @@ services:
       users_db:
         condition: service_healthy
 
+  # ============================================================
+  # SECURE ADMIN (API)
+  # Puerto local: 5023
+  # ============================================================
+  secure_admin_api:
+    build: ./secure_admin/backend
+    command: python secure_admin_server.py
+    environment:
+      SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+      SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
+      SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR}"
+    ports:
+      - "127.0.0.1:5023:5023"
+    volumes:
+      - ./secure_admin/backend:/app
+      - secure_admin_config:/data/secure_admin
+    restart: unless-stopped
+    networks:
+      - bendicion_net
+
+  # ============================================================
+  # SECURE ADMIN (WEB)
+  # Puerto local: 5022
+  # ============================================================
+  secure_admin_web:
+    build: ./secure_admin/backend
+    command: python secure_admin_webserver.py
+    environment:
+      SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+      SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
+      SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR}"
+    ports:
+      - "127.0.0.1:5022:5022"
+    volumes:
+      - ./secure_admin/backend:/app
+      - ./secure_admin/frontend:/frontend:ro
+      - secure_admin_config:/data/secure_admin
+    restart: unless-stopped
+    networks:
+      - bendicion_net
+
       
 # ============================================================
 # RED COMPARTIDA
@@ -441,3 +482,4 @@ volumes:
   users_postgres_data:
   staking_postgres_data:
   don_postgres_data:
+  secure_admin_config:

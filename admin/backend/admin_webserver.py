@@ -13,8 +13,8 @@ sys.path.insert(0, str(secure_admin_path))
 from secure_admin_guard import require_ip_guard  # noqa: E402
 
 # Importar funciones reales del backend
-from admin_manager import get_user_by_id, login_user, is_admin
-from secure_admin_guard import check_email_guard
+from admin_manager import get_user_by_id, is_device_trusted, login_user, is_admin
+from secure_admin_guard import check_email_guard, check_ssh_guard
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -53,6 +53,12 @@ def require_admin(func):
         email_result, email_status = check_email_guard(user.get("email") if user else None)
         if email_status != 200:
             return jsonify(email_result), email_status
+        ssh_result, ssh_status = check_ssh_guard(
+            bool(user and user.get("ssh_public_key")),
+            lambda: is_device_trusted(user_id, request.cookies.get("device_token")),
+        )
+        if ssh_status != 200:
+            return jsonify(ssh_result), ssh_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -71,6 +77,12 @@ def admin_session():
     email_result, email_status = check_email_guard(user.get("email") if user else None)
     if email_status != 200:
         return jsonify(email_result), email_status
+    ssh_result, ssh_status = check_ssh_guard(
+        bool(user and user.get("ssh_public_key")),
+        lambda: is_device_trusted(user_id, request.cookies.get("device_token")),
+    )
+    if ssh_status != 200:
+        return jsonify(ssh_result), ssh_status
 
     return jsonify({
         "user_id": user_id,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from functools import wraps
 import ipaddress
-from typing import Any
+from typing import Any, Callable
 
 from flask import current_app, jsonify, request
 
@@ -132,4 +132,64 @@ def check_email_guard(email: str | None) -> tuple[dict[str, Any], int]:
         "enabled": True,
         "allowed": allowed,
         "error": None if allowed else "El correo no está autorizado para acceder al panel administrativo",
+    }, 200 if allowed else 403
+
+
+def check_ssh_guard(
+    key_configured: bool,
+    device_trusted: bool | Callable[[], bool],
+) -> tuple[dict[str, Any], int]:
+    try:
+        config = load_config()
+        guards = config.get("guards")
+        ssh_settings = guards.get("ssh") if isinstance(guards, dict) else None
+        if ssh_settings is None:
+            return {
+                "guard": "ssh",
+                "enabled": False,
+                "allowed": True,
+                "configured": key_configured,
+                "device_trusted": None,
+            }, 200
+        if not isinstance(ssh_settings, dict) or type(ssh_settings.get("enabled")) is not bool:
+            raise RuntimeError("Encrypted secure_admin config has invalid SSH guard settings")
+
+        enabled = ssh_settings["enabled"]
+        if not enabled:
+            return {
+                "guard": "ssh",
+                "enabled": False,
+                "allowed": True,
+                "configured": key_configured,
+                "device_trusted": None,
+            }, 200
+    except (OSError, RuntimeError, ValueError) as exc:
+        current_app.logger.error("Secure admin SSH guard is not configured correctly: %s", exc)
+        return {
+            "guard": "ssh",
+            "enabled": True,
+            "allowed": False,
+            "error": "No se pudo verificar la política SSH",
+        }, 503
+
+    if not key_configured:
+        trusted = False
+    elif callable(device_trusted):
+        trusted = device_trusted()
+    else:
+        trusted = bool(device_trusted)
+    allowed = key_configured and trusted
+    return {
+        "guard": "ssh",
+        "enabled": True,
+        "allowed": allowed,
+        "configured": key_configured,
+        "device_trusted": trusted,
+        "error": (
+            None
+            if allowed
+            else "Configura una clave SSH para la cuenta admin"
+            if not key_configured
+            else "Verifica este dispositivo con tu clave privada SSH"
+        ),
     }, 200 if allowed else 403

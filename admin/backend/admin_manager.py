@@ -85,6 +85,23 @@ def get_user_by_id(user_id):
     return None
 
 
+def is_device_trusted(user_id, device_token):
+    if not user_id or not device_token:
+        return False
+
+    with _get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT 1 FROM device_tokens
+                WHERE user_id = %s AND token = %s AND expires_at > NOW()
+                LIMIT 1
+                """,
+                (str(user_id), str(device_token)),
+            )
+            return cur.fetchone() is not None
+
+
 def get_safe_user_by_id(user_id):
     user = get_user_by_id(user_id)
     if not user:

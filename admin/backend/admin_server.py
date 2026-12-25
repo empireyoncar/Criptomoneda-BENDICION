@@ -6,6 +6,7 @@ from admin_manager import (
     is_admin,
     load_db,
     login_user,
+    is_device_trusted,
     reset_user_security,
     save_db,
     update_user_info,
@@ -21,7 +22,7 @@ secure_admin_path = Path("/secure_admin")
 if not secure_admin_path.is_dir():
     secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
 sys.path.insert(0, str(secure_admin_path))
-from secure_admin_guard import check_email_guard, require_ip_guard  # noqa: E402
+from secure_admin_guard import check_email_guard, check_ssh_guard, require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -43,6 +44,12 @@ def require_admin(func):
         email_result, email_status = check_email_guard(user.get("email") if user else None)
         if email_status != 200:
             return jsonify(email_result), email_status
+        ssh_result, ssh_status = check_ssh_guard(
+            bool(user and user.get("ssh_public_key")),
+            lambda: is_device_trusted(user_id, request.cookies.get("device_token")),
+        )
+        if ssh_status != 200:
+            return jsonify(ssh_result), ssh_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -61,6 +68,18 @@ def admin_users():
 def admin_email_guard_check():
     user = get_user_by_id(session.get("user_id"))
     result, status_code = check_email_guard(user.get("email") if user else None)
+    return jsonify(result), status_code
+
+
+@app.get("/CriptoBendicion/admin_api/guards/ssh/check")
+@require_admin
+def admin_ssh_guard_check():
+    user_id = session.get("user_id")
+    user = get_user_by_id(user_id)
+    result, status_code = check_ssh_guard(
+        bool(user and user.get("ssh_public_key")),
+        lambda: is_device_trusted(user_id, request.cookies.get("device_token")),
+    )
     return jsonify(result), status_code
 
 

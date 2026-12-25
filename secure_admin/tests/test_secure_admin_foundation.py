@@ -17,7 +17,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 import secure_admin_manager
 from secure_admin_config import default_config
-from secure_admin_guard import check_email_guard, require_ip_guard
+from secure_admin_guard import check_email_guard, check_ssh_guard, require_ip_guard
 from secure_admin_server import app as api_app
 from secure_admin_webserver import app as web_app
 
@@ -80,6 +80,32 @@ class SecureAdminFoundationTests(unittest.TestCase):
         secure_admin_manager.save_config({"guards": {"ip": {"enabled": True}}})
 
         result, status_code = check_email_guard("admin@example.com")
+
+        self.assertEqual(status_code, 200)
+        self.assertFalse(result["enabled"])
+        self.assertTrue(result["allowed"])
+
+    def test_ssh_guard_requires_configured_key_and_trusted_device_when_enabled(self) -> None:
+        config = default_config()
+        config["guards"]["ssh"]["enabled"] = True
+        secure_admin_manager.save_config(config)
+
+        unconfigured, unconfigured_status = check_ssh_guard(False, True)
+        untrusted, untrusted_status = check_ssh_guard(True, False)
+        trusted, trusted_status = check_ssh_guard(True, True)
+
+        self.assertEqual(unconfigured_status, 403)
+        self.assertFalse(unconfigured["allowed"])
+        self.assertEqual(untrusted_status, 403)
+        self.assertFalse(untrusted["allowed"])
+        self.assertEqual(trusted_status, 200)
+        self.assertTrue(trusted["allowed"])
+
+    def test_disabled_ssh_guard_does_not_query_device_trust(self) -> None:
+        config = default_config()
+        secure_admin_manager.save_config(config)
+
+        result, status_code = check_ssh_guard(False, lambda: self.fail("unexpected device lookup"))
 
         self.assertEqual(status_code, 200)
         self.assertFalse(result["enabled"])

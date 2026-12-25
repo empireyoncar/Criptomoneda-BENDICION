@@ -107,6 +107,72 @@ class AdministratorGuardIntegrationTests(unittest.TestCase):
             self.assertEqual(response.get_json()["guard"], "email")
             self.assertEqual(response.get_json()["allowed"], expected_allowed)
 
+    def test_admin_api_ssh_guard_checks_registered_key_and_device_cookie(self) -> None:
+        config = default_config()
+        config["guards"]["ssh"]["enabled"] = True
+        save_config(config)
+
+        client = admin_server.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "admin-id"
+
+        with patch("admin_server.is_admin", return_value=True), patch(
+            "admin_server.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "ssh_public_key": True,
+            },
+        ), patch("admin_server.is_device_trusted", return_value=False):
+            denied = client.get(
+                "/CriptoBendicion/admin_api/guards/ssh/check",
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(denied.status_code, 403)
+        self.assertEqual(denied.get_json()["guard"], "ssh")
+        self.assertFalse(denied.get_json()["allowed"])
+
+        with patch("admin_server.is_admin", return_value=True), patch(
+            "admin_server.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "ssh_public_key": True,
+            },
+        ), patch("admin_server.is_device_trusted", return_value=True):
+            allowed = client.get(
+                "/CriptoBendicion/admin_api/guards/ssh/check",
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(allowed.status_code, 200)
+        self.assertTrue(allowed.get_json()["allowed"])
+
+    def test_admin_ssh_status_is_json_serializable_when_guard_is_disabled(self) -> None:
+        client = admin_server.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "admin-id"
+
+        with patch("admin_server.is_admin", return_value=True), patch(
+            "admin_server.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "ssh_public_key": False,
+            },
+        ), patch("admin_server.is_device_trusted") as device_lookup:
+            response = client.get(
+                "/CriptoBendicion/admin_api/guards/ssh/check",
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.get_json()["enabled"])
+        self.assertTrue(response.get_json()["allowed"])
+        self.assertIsNone(response.get_json()["device_trusted"])
+        device_lookup.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

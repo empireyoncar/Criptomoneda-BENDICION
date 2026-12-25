@@ -23,7 +23,10 @@ def default_config() -> dict[str, object]:
             "email": {
                 "enabled": False,
                 "allowed_emails": [],
-            }
+            },
+            "ssh": {
+                "enabled": False,
+            },
         }
     }
 

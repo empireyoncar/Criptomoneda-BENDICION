@@ -22,6 +22,8 @@ backend/secure_admin_guard.py
   Resuelve la IP cliente confiando en X-Real-IP solo desde un proxy autorizado,
   valida IP y compara emails contra la lista autorizada cifrada. Cada guard
   devuelve su decisión por separado y falla cerrado si está mal configurado.
+  El guard SSH comprueba que la cuenta tenga clave registrada y que el token
+  de este dispositivo esté vigente.
 
 frontend/guard_ip.js
   Consulta la API para mostrar el resultado de la comprobación. Es solo UX; no
@@ -30,6 +32,10 @@ frontend/guard_ip.js
 frontend/guard_email.js
   Consulta la ruta autenticada del Admin central y muestra el estado del guard
   email. La identidad y el allowlist se verifican en el backend.
+
+secure_admin/frontend/guard_ssh.js
+  Consulta la ruta autenticada del Admin central y muestra si la cuenta
+  tiene una clave SSH y el dispositivo actual está verificado.
 
 frontend/index.html
   Página inicial temporal del módulo y estado del guard IP.

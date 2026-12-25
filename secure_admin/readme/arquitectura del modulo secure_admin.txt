@@ -10,14 +10,20 @@ Navegador
                                                         v
                                                 volumen secure_admin_config
 
-El navegador usa `guard_ip.js` y `guard_email.js` únicamente para mostrar el
-estado. La decisión real se ejecuta en Python. Una cabecera de IP reenviada se
-acepta solo si el peer es parte de `SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras
-enviadas por peers no confiables se rechazan.
+El navegador usa `guard_ip.js`, `guard_email.js` y `guard_ssh.js` únicamente
+para mostrar el estado. La decisión real se ejecuta en Python. Una cabecera de
+IP reenviada se acepta solo si el peer es parte de
+`SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras enviadas por peers no confiables
+se rechazan.
 
 En las páginas y API del Admin central, el guard email toma el email de la
 cuenta admin autenticada desde la base de datos y lo compara con el allowlist
 cifrado. No confía en un email enviado por JavaScript.
+
+El guard SSH revisa la clave pública registrada para esa cuenta y valida que
+la cookie HttpOnly `device_token` del navegador corresponda a un token vigente
+en `device_tokens`. Reutiliza la verificación existente de dispositivos; no
+recibe la clave privada en el Admin.
 
 Los parámetros se cifran con Fernet antes de guardarse en el volumen Docker.
 `SECURE_ADMIN_CONFIG_KEY` se inyecta desde el entorno del servidor y no se
@@ -28,7 +34,10 @@ reduce la protección de acceso. El guard email queda apagado por defecto para
 compatibilidad; al activarlo requiere un allowlist no vacío y falla cerrado si
 su configuración es inválida.
 
+El guard SSH también queda apagado por defecto. Al activarlo, el admin debe
+tener la clave SSH configurada y haber verificado este dispositivo previamente.
+
 La integración email de esta fase cubre el Admin central. KYC, DON, Blockchain
 y P2P conservan sus controles existentes y requerirán una integración aparte
-con la identidad autenticada de cada módulo. Los guards SSH y autenticador se
-añadirán en sus fases correspondientes.
+con la identidad autenticada de cada módulo. El guard autenticador se añadirá
+en su fase correspondiente.

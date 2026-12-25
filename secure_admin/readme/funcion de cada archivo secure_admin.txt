@@ -2,11 +2,13 @@ Función de cada archivo del módulo Secure Admin
 ================================================
 
 backend/secure_admin_server.py
-  API interna; expone health y la comprobación de política IP.
+  API interna; expone health, la comprobación de política IP y rutas internas
+  para consultar y actualizar la configuración cifrada de los guards.
 
 backend/secure_admin_webserver.py
   Sirve el frontend y aplica la política IP desde el servidor antes de atender
-  páginas o recursos.
+  páginas o recursos. La consola de parámetros además exige una IP interna
+  aunque el guard IP configurable esté apagado.
 
 backend/secure_admin_manager.py
   Cifra y descifra el archivo persistente de configuración con Fernet. Escribe
@@ -42,8 +44,16 @@ secure_admin/frontend/guard_authenticator.js
   Consulta la ruta autenticada del Admin central y muestra si la cuenta tiene
   2FA activado. Es solo informativo; la decisión se toma en el backend.
 
+secure_admin/frontend/guard_parameter.html
+  Consola interna para activar/desactivar los guards y editar redes IP y
+  correos autorizados.
+
+secure_admin/frontend/guard_parameter.js
+  Lee y guarda parámetros mediante la API interna; la validación y el cifrado
+  ocurren en el backend.
+
 frontend/index.html
-  Página inicial temporal del módulo y estado del guard IP.
+  Página inicial del módulo, estado del guard IP y enlace a la consola interna.
 
 tests/test_secure_admin_foundation.py
   Pruebas iniciales del cifrado, guard común y health checks.

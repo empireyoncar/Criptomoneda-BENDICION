@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parámetros de seguridad - Secure Admin</title>
+  <script src="/CriptoBendicion/secure_admin/guard_parameter.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #0b0e11;
+      color: #eaecef;
+    }
+
+    body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1, h2 {
+      color: #f0b90b;
+    }
+
+    section {
+      background: #181a20;
+      border: 1px solid #2b3139;
+      border-radius: 8px;
+      margin: 16px 0;
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 8px;
+    }
+
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 84px;
+      background: #0b0e11;
+      border: 1px solid #474d57;
+      border-radius: 4px;
+      color: #eaecef;
+      padding: 10px;
+    }
+
+    button {
+      background: #f0b90b;
+      border: 0;
+      border-radius: 4px;
+      color: #181a20;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 12px 20px;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+
+    #message {
+      min-height: 1.5em;
+      font-weight: bold;
+    }
+
+    .warning {
+      color: #f0b90b;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Parámetros de seguridad</h1>
+    <p id="internalStatus" role="status">Comprobando acceso interno...</p>
+    <p class="warning">
+      Esta página de configuración y su API solo aceptan conexiones desde una
+      red interna. Desactivar un guard reduce la protección del panel Admin.
+    </p>
+    <p id="message" role="status"></p>
+
+    <form id="settingsForm" hidden>
+      <section>
+        <h2>Red IP</h2>
+        <label>
+          <input id="ipEnabled" type="checkbox">
+          Exigir que el acceso administrativo coincida con una red permitida
+        </label>
+        <label for="allowedCidrs">Redes permitidas (una red CIDR por línea)</label>
+        <textarea id="allowedCidrs" spellcheck="false"></textarea>
+      </section>
+
+      <section>
+        <h2>Correo autorizado</h2>
+        <label>
+          <input id="emailEnabled" type="checkbox">
+          Exigir que el correo de la cuenta admin esté en la lista
+        </label>
+        <label for="allowedEmails">Correos autorizados (uno por línea)</label>
+        <textarea id="allowedEmails" autocomplete="off"></textarea>
+      </section>
+
+      <section>
+        <h2>SSH</h2>
+        <label>
+          <input id="sshEnabled" type="checkbox">
+          Exigir clave SSH registrada y dispositivo verificado
+        </label>
+      </section>
+
+      <section>
+        <h2>Autenticador 2FA</h2>
+        <label>
+          <input id="authenticatorEnabled" type="checkbox">
+          Exigir que la cuenta admin tenga 2FA activado
+        </label>
+        <p>Este guard no solicita un código TOTP en el login Admin.</p>
+      </section>
+
+      <button id="saveButton" type="submit">Guardar configuración cifrada</button>
+    </form>
+  </main>
+</body>
+</html>

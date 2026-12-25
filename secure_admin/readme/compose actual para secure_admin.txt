@@ -54,4 +54,6 @@ Añadir bajo `volumes:`:
 
 La configuración cifrada se crea en el volumen la primera vez que se consulta.
 El valor predeterminado habilita el control IP para redes privadas RFC1918.
-La edición de parámetros se implementará en una fase posterior.
+La edición se realiza en `guard_parameter.html`. La página y las rutas
+`/config/guards` de la API aceptan solo clientes de redes internas RFC1918,
+incluso si el guard IP configurable está desactivado.

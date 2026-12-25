@@ -4,7 +4,10 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 
-from secure_admin_guard import check_ip_guard
+from secure_admin_guard import (
+    check_ip_guard,
+    require_internal_management_access,
+)
 
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
@@ -18,7 +21,11 @@ def health():
 
 @app.before_request
 def enforce_ip_guard():
-    if request.path == "/health":
+    if request.path in {
+        "/health",
+        "/guard_parameter.html",
+        "/guard_parameter.js",
+    }:
         return None
 
     result, status_code = check_ip_guard()
@@ -32,6 +39,22 @@ def index():
     if not (FRONTEND_DIR / "index.html").is_file():
         abort(404)
     return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.get("/guard_parameter.html")
+@require_internal_management_access
+def guard_parameter():
+    if not (FRONTEND_DIR / "guard_parameter.html").is_file():
+        abort(404)
+    return send_from_directory(FRONTEND_DIR, "guard_parameter.html")
+
+
+@app.get("/guard_parameter.js")
+@require_internal_management_access
+def guard_parameter_script():
+    if not (FRONTEND_DIR / "guard_parameter.js").is_file():
+        abort(404)
+    return send_from_directory(FRONTEND_DIR, "guard_parameter.js")
 
 
 @app.get("/<path:filename>")

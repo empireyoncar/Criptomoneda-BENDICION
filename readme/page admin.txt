@@ -95,6 +95,14 @@ Ruta: /CriptoBendicion/secure_admin/
 Plantilla: secure_admin/frontend/index.html
 Backend: secure_admin_web y secure_admin_api.
 
+Nombre visible: Parámetros de seguridad Secure Admin
+Ruta: /CriptoBendicion/secure_admin/guard_parameter.html
+Plantilla: secure_admin/frontend/guard_parameter.html
+Backend: secure_admin_web y secure_admin_api.
+Acceso: únicamente desde una red interna RFC1918, aunque el guard IP
+configurable esté desactivado.
+API: GET/PUT /config/guards; valida los valores y los guarda cifrados.
+
 Blockchain
 ----------
 

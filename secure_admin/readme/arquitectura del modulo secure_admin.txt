@@ -12,9 +12,9 @@ Navegador
 
 El navegador usa `guard_ip.js`, `guard_email.js`, `guard_ssh.js` y
 `guard_authenticator.js` únicamente para mostrar el estado. La decisión real
-se ejecuta en Python. Una cabecera de IP reenviada se acepta solo si el peer es parte de
-`SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras enviadas por peers no confiables
-se rechazan.
+se ejecuta en Python. Una cabecera de IP reenviada se acepta solo si el peer
+es parte de `SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras enviadas por peers no
+confiables se rechazan.
 
 En las páginas y API del Admin central, el guard email toma el email de la
 cuenta admin autenticada desde la base de datos y lo compara con el allowlist
@@ -42,6 +42,13 @@ defecto y es independiente de los guards email y SSH.
 
 El guard SSH también queda apagado por defecto. Al activarlo, el admin debe
 tener la clave SSH configurada y haber verificado este dispositivo previamente.
+
+La consola `guard_parameter.html` permite consultar y editar los cuatro guards
+y sus redes CIDR/lista de correos. La página y la API `/config/guards` exigen
+una IP interna RFC1918 independientemente del estado del guard IP configurable.
+Los cambios se validan en backend y se persisten cifrados con Fernet. La consola
+es la excepción: permanece interna incluso si el guard IP está desactivado o
+si la IP interna actual no coincide con sus CIDR permitidos.
 
 La integración email de esta fase cubre el Admin central. KYC, DON, Blockchain
 y P2P conservan sus controles existentes y requerirán una integración aparte

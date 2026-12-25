@@ -27,6 +27,11 @@ deben publicarse en `127.0.0.1`; Nginx añade la IP de origen y el backend solo
 confía en esa cabecera cuando el peer pertenece a
 `SECURE_ADMIN_TRUSTED_PROXY_CIDRS`.
 
+La consola de parámetros usa la misma ubicación web y la misma ubicación API;
+no necesita puertos ni reglas Nginx adicionales. Sus rutas API son
+`/config/guards` y solo responden desde una IP interna RFC1918, incluso cuando
+el guard IP configurable está desactivado.
+
 Validar y recargar después de editar la configuración activa:
 
     sudo nginx -t

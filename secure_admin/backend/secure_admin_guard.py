@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 from flask import current_app, jsonify, request
 
-from secure_admin_config import get_trusted_proxy_cidrs
+from secure_admin_config import DEFAULT_ALLOWED_CIDRS, get_trusted_proxy_cidrs
 from secure_admin_manager import load_config
 
 
@@ -87,6 +87,46 @@ def require_ip_guard(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         result, status_code = check_ip_guard()
+        if status_code != 200:
+            return jsonify(result), status_code
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+def check_internal_management_access() -> tuple[dict[str, Any], int]:
+    try:
+        client_ip = _client_ip()
+        client_address = ipaddress.ip_address(client_ip) if client_ip else None
+        internal_networks = tuple(
+            ipaddress.ip_network(cidr) for cidr in DEFAULT_ALLOWED_CIDRS
+        )
+        allowed = client_address is not None and any(
+            client_address.version == network.version and client_address in network
+            for network in internal_networks
+        )
+    except (RuntimeError, ValueError) as exc:
+        current_app.logger.error("Secure admin internal access check failed: %s", exc)
+        return {
+            "guard": "internal_management",
+            "enabled": True,
+            "allowed": False,
+            "error": "No se pudo verificar el acceso interno",
+        }, 503
+
+    return {
+        "guard": "internal_management",
+        "enabled": True,
+        "allowed": allowed,
+        "error": None if allowed else "Esta configuración solo está disponible desde una red interna",
+    }, 200 if allowed else 403
+
+
+def require_internal_management_access(func):
+    """Keep the management surface private even when the configurable IP guard is off."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        result, status_code = check_internal_management_access()
         if status_code != 200:
             return jsonify(result), status_code
         return func(*args, **kwargs)

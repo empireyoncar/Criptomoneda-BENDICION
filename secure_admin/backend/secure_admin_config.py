@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 
 DEFAULT_ALLOWED_CIDRS = (
@@ -13,7 +14,7 @@ DEFAULT_ALLOWED_CIDRS = (
 )
 
 
-def default_config() -> dict[str, object]:
+def default_config() -> dict[str, Any]:
     return {
         "guards": {
             "ip": {

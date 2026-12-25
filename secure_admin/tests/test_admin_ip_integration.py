@@ -30,8 +30,10 @@ import kyc_server
 import kyc_webserver
 import p2p_server
 import p2p_webserver
+import secure_admin_server as secure_admin_api_server
+import secure_admin_webserver as secure_admin_web
 from secure_admin_config import default_config
-from secure_admin_manager import save_config
+from secure_admin_manager import load_config, save_config
 
 
 class AdministratorGuardIntegrationTests(unittest.TestCase):
@@ -238,6 +240,117 @@ class AdministratorGuardIntegrationTests(unittest.TestCase):
             )
 
         self.assertEqual(allowed_login.status_code, 200)
+
+    def test_parameter_console_uses_fixed_internal_policy(self) -> None:
+        config = default_config()
+        config["guards"]["ip"]["allowed_cidrs"] = ["10.0.0.0/8"]
+        save_config(config)
+
+        web_client = secure_admin_web.app.test_client()
+        api_client = secure_admin_api_server.app.test_client()
+        private_page = web_client.get(
+            "/guard_parameter.html",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        private_api = api_client.get(
+            "/config/guards",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        public_page = web_client.get(
+            "/guard_parameter.html",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+        self.assertEqual(private_page.status_code, 200)
+        self.assertEqual(private_api.status_code, 200)
+        private_page.close()
+
+        config["guards"]["ip"]["enabled"] = False
+        save_config(config)
+        public_page_after_disable = web_client.get(
+            "/guard_parameter.html",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+        public_api = api_client.get(
+            "/config/guards",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+        spoofed_api = api_client.get(
+            "/config/guards",
+            headers={"X-Real-IP": "192.168.1.199"},
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(public_page.status_code, 403)
+        self.assertEqual(public_page_after_disable.status_code, 403)
+        self.assertEqual(public_api.status_code, 403)
+        self.assertEqual(spoofed_api.status_code, 403)
+        self.assertEqual(
+            public_api.get_json()["guard"],
+            "internal_management",
+        )
+
+    def test_parameter_api_validates_and_encrypts_guard_settings(self) -> None:
+        broken_config = default_config()
+        broken_config["guards"]["email"] = {
+            "enabled": True,
+            "allowed_emails": [],
+        }
+        save_config(broken_config)
+
+        client = secure_admin_api_server.app.test_client()
+        loaded = client.get(
+            "/config/guards",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        self.assertEqual(loaded.status_code, 200)
+        self.assertEqual(
+            loaded.get_json()["guards"]["email"]["allowed_emails"],
+            [],
+        )
+
+        submitted = default_config()["guards"]
+        submitted["ip"]["allowed_cidrs"] = [
+            "192.168.1.199/24",
+            "192.168.1.0/24",
+        ]
+        submitted["email"] = {
+            "enabled": True,
+            "allowed_emails": [" Admin@Example.com "],
+        }
+
+        response = client.put(
+            "/config/guards",
+            json={"guards": submitted},
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        persisted = load_config()["guards"]
+        self.assertEqual(
+            persisted["ip"]["allowed_cidrs"],
+            ["192.168.1.0/24"],
+        )
+        self.assertEqual(
+            persisted["email"]["allowed_emails"],
+            ["admin@example.com"],
+        )
+
+        config_path = Path(os.environ["SECURE_ADMIN_CONFIG_FILE"])
+        self.assertNotIn(b"admin@example.com", config_path.read_bytes())
+
+        invalid = default_config()["guards"]
+        invalid["email"]["enabled"] = True
+        invalid["email"]["allowed_emails"] = []
+        rejected = client.put(
+            "/config/guards",
+            json={"guards": invalid},
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.assertEqual(
+            load_config()["guards"]["email"]["allowed_emails"],
+            ["admin@example.com"],
+        )
 
 
 if __name__ == "__main__":

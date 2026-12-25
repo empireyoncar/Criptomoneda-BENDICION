@@ -13,7 +13,8 @@ sys.path.insert(0, str(secure_admin_path))
 from secure_admin_guard import require_ip_guard  # noqa: E402
 
 # Importar funciones reales del backend
-from admin_manager import login_user, is_admin
+from admin_manager import get_user_by_id, login_user, is_admin
+from secure_admin_guard import check_email_guard
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -48,6 +49,10 @@ def require_admin(func):
         user_id = session.get("user_id")
         if not is_admin(user_id):
             return redirect("/CriptoBendicion/admin/login")
+        user = get_user_by_id(user_id)
+        email_result, email_status = check_email_guard(user.get("email") if user else None)
+        if email_status != 200:
+            return jsonify(email_result), email_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -61,6 +66,11 @@ def admin_session():
 
     if not user_id or not is_admin(user_id):
         return jsonify({"error": "No autorizado"}), 401
+
+    user = get_user_by_id(user_id)
+    email_result, email_status = check_email_guard(user.get("email") if user else None)
+    if email_status != 200:
+        return jsonify(email_result), email_status
 
     return jsonify({
         "user_id": user_id,

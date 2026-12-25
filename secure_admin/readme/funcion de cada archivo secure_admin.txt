@@ -15,15 +15,21 @@ backend/secure_admin_manager.py
 
 backend/secure_admin_config.py
   Define valores iniciales y lee rutas y variables de entorno. La clave de
-  cifrado solo se recibe desde el entorno del servidor.
+  cifrado solo se recibe desde el entorno del servidor. Los valores iniciales
+  incluyen guards IP y email separados.
 
 backend/secure_admin_guard.py
   Resuelve la IP cliente confiando en X-Real-IP solo desde un proxy autorizado,
-  valida la IP contra la política cifrada y centraliza decisiones fail-closed.
+  valida IP y compara emails contra la lista autorizada cifrada. Cada guard
+  devuelve su decisión por separado y falla cerrado si está mal configurado.
 
 frontend/guard_ip.js
   Consulta la API para mostrar el resultado de la comprobación. Es solo UX; no
   sustituye ni puede anular la comprobación del backend.
+
+frontend/guard_email.js
+  Consulta la ruta autenticada del Admin central y muestra el estado del guard
+  email. La identidad y el allowlist se verifican en el backend.
 
 frontend/index.html
   Página inicial temporal del módulo y estado del guard IP.

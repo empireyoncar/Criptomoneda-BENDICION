@@ -19,6 +19,10 @@ def default_config() -> dict[str, object]:
             "ip": {
                 "enabled": True,
                 "allowed_cidrs": list(DEFAULT_ALLOWED_CIDRS),
+            },
+            "email": {
+                "enabled": False,
+                "allowed_emails": [],
             }
         }
     }

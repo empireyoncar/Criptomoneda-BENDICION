@@ -10,18 +10,25 @@ Navegador
                                                         v
                                                 volumen secure_admin_config
 
-El navegador usa `guard_ip.js` únicamente para mostrar el estado. Tanto el
-servidor web como el endpoint API ejecutan la validación real en Python. Una
-cabecera de IP reenviada se acepta solo si el peer es parte de
-`SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras enviadas por peers no confiables
-se rechazan. La decisión no confía en valores enviados por JavaScript.
+El navegador usa `guard_ip.js` y `guard_email.js` únicamente para mostrar el
+estado. La decisión real se ejecuta en Python. Una cabecera de IP reenviada se
+acepta solo si el peer es parte de `SECURE_ADMIN_TRUSTED_PROXY_CIDRS`; cabeceras
+enviadas por peers no confiables se rechazan.
+
+En las páginas y API del Admin central, el guard email toma el email de la
+cuenta admin autenticada desde la base de datos y lo compara con el allowlist
+cifrado. No confía en un email enviado por JavaScript.
 
 Los parámetros se cifran con Fernet antes de guardarse en el volumen Docker.
 `SECURE_ADMIN_CONFIG_KEY` se inyecta desde el entorno del servidor y no se
 guarda en el repositorio ni en el frontend. El valor inicial habilita el guard
 IP y permite solo las redes privadas RFC1918. La opción de desactivarlo se
 respeta en esta fase; deshabilitarlo permite solicitudes desde cualquier IP y
-reduce la protección de acceso.
+reduce la protección de acceso. El guard email queda apagado por defecto para
+compatibilidad; al activarlo requiere un allowlist no vacío y falla cerrado si
+su configuración es inválida.
 
-Esta fase aún no integra la autorización en las demás APIs o paneles. Los
-guards de correo, SSH y autenticador se añadirán en las fases correspondientes.
+La integración email de esta fase cubre el Admin central. KYC, DON, Blockchain
+y P2P conservan sus controles existentes y requerirán una integración aparte
+con la identidad autenticada de cada módulo. Los guards SSH y autenticador se
+añadirán en sus fases correspondientes.

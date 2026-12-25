@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, session, redirect
 from flask_cors import CORS
 from admin_manager import (
     get_safe_user_by_id,
+    get_user_by_id,
     is_admin,
     load_db,
     login_user,
@@ -20,7 +21,7 @@ secure_admin_path = Path("/secure_admin")
 if not secure_admin_path.is_dir():
     secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
 sys.path.insert(0, str(secure_admin_path))
-from secure_admin_guard import require_ip_guard  # noqa: E402
+from secure_admin_guard import check_email_guard, require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -38,6 +39,10 @@ def require_admin(func):
         user_id = session.get("user_id")
         if not is_admin(user_id):
             return redirect("/CriptoBendicion/admin/login")
+        user = get_user_by_id(user_id)
+        email_result, email_status = check_email_guard(user.get("email") if user else None)
+        if email_status != 200:
+            return jsonify(email_result), email_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -49,6 +54,14 @@ def require_admin(func):
 def admin_users():
     db = load_db()
     return jsonify(db["users"])
+
+
+@app.get("/CriptoBendicion/admin_api/guards/email/check")
+@require_admin
+def admin_email_guard_check():
+    user = get_user_by_id(session.get("user_id"))
+    result, status_code = check_email_guard(user.get("email") if user else None)
+    return jsonify(result), status_code
 
 
 @app.route("/CriptoBendicion/admin_api/users/<user_id>", methods=["GET"])

@@ -30,9 +30,11 @@ import kyc_server
 import kyc_webserver
 import p2p_server
 import p2p_webserver
+from secure_admin_config import default_config
+from secure_admin_manager import save_config
 
 
-class AdministratorIPGuardIntegrationTests(unittest.TestCase):
+class AdministratorGuardIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
         self.environment = patch.dict(
@@ -72,6 +74,38 @@ class AdministratorIPGuardIntegrationTests(unittest.TestCase):
                 )
                 self.assertEqual(response.status_code, 403)
                 self.assertEqual(response.get_json()["guard"], "ip")
+
+    def test_admin_api_enforces_allowlisted_email_from_database_identity(self) -> None:
+        config = default_config()
+        config["guards"]["email"] = {
+            "enabled": True,
+            "allowed_emails": ["authorized@example.com"],
+        }
+        save_config(config)
+
+        client = admin_server.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "admin-id"
+
+        cases = (
+            ("authorized@example.com", 200, True),
+            ("not-authorized@example.com", 403, False),
+        )
+        for email, expected_status, expected_allowed in cases:
+            with self.subTest(email=email), patch(
+                "admin_server.is_admin", return_value=True
+            ), patch(
+                "admin_server.get_user_by_id",
+                return_value={"email": email, "role": "admin"},
+            ):
+                response = client.get(
+                    "/CriptoBendicion/admin_api/guards/email/check",
+                    environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+                )
+
+            self.assertEqual(response.status_code, expected_status)
+            self.assertEqual(response.get_json()["guard"], "email")
+            self.assertEqual(response.get_json()["allowed"], expected_allowed)
 
 
 if __name__ == "__main__":

@@ -8,36 +8,43 @@ Nombre visible: Login Administrador - BENDICION
 Ruta: /CriptoBendicion/admin/login
 Backend: admin_web, ruta admin_login y pagina de login.
 Guard de IP: require_ip_guard en el servidor.
+Guard de email: se aplica despues de autenticar la cuenta admin si esta
+habilitado en la configuracion cifrada.
 
 Nombre visible: Panel Admin - BENDICION
 Ruta: /CriptoBendicion/admin/
 Plantilla: admin/frontend/admin.html
 Backend: admin_web.
 Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 
 Nombre visible: Mint - Panel Admin
 Ruta: /CriptoBendicion/admin/mint
 Plantilla: admin/frontend/mint.html
 Backend: admin_web.
 Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 
 Nombre visible: Cambio de Contraseña de Usuarios
 Ruta: /CriptoBendicion/admin/password
 Plantilla: admin/frontend/password.html
 Backend: admin_web.
 Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 
 Nombre visible: Edicion de Informacion del Usuario
 Ruta: /CriptoBendicion/admin/info
 Plantilla: admin/frontend/info.html
 Backend: admin_web.
 Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 
 Nombre visible: Seguridad Avanzada de Usuarios
 Ruta: /CriptoBendicion/admin/secure
 Plantilla: admin/frontend/secure.html
 Backend: admin_web.
 Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 
 KYC
 ---
@@ -108,9 +115,10 @@ consulta su estado para informar el resultado en la interfaz. JavaScript no es
 la barrera de seguridad: una denegacion del backend impide servir la pagina o
 procesar la operacion aunque el navegador modifique o quite el script.
 
-Los controles de email, SSH y autenticador se agregaran como guards separados
-en sus fases respectivas; este inventario no afirma que ya esten habilitados
-en todos estos modulos.
+El guard email se configura de forma independiente y cifrada y se aplica en
+esta fase al Admin central. Su aplicacion a KYC, DON, Blockchain y P2P requiere
+integrar la identidad autenticada de cada modulo. SSH y autenticador se
+agregaran en fases posteriores.
 
 Despliegue P2P
 --------------

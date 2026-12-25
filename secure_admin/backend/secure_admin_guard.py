@@ -92,3 +92,44 @@ def require_ip_guard(func):
         return func(*args, **kwargs)
 
     return wrapper
+
+
+def check_email_guard(email: str | None) -> tuple[dict[str, Any], int]:
+    try:
+        config = load_config()
+        guards = config.get("guards")
+        email_settings = guards.get("email") if isinstance(guards, dict) else None
+        if email_settings is None:
+            return {"guard": "email", "enabled": False, "allowed": True}, 200
+        if not isinstance(email_settings, dict) or type(email_settings.get("enabled")) is not bool:
+            raise RuntimeError("Encrypted secure_admin config has invalid email guard settings")
+
+        enabled = email_settings["enabled"]
+        if not enabled:
+            return {"guard": "email", "enabled": False, "allowed": True}, 200
+
+        allowed_emails = email_settings.get("allowed_emails")
+        if (
+            not isinstance(allowed_emails, list)
+            or not allowed_emails
+            or not all(isinstance(item, str) and item.strip() for item in allowed_emails)
+        ):
+            raise RuntimeError("Encrypted secure_admin config has invalid allowed_emails")
+        normalized_allowlist = {item.strip().casefold() for item in allowed_emails}
+    except (OSError, RuntimeError, ValueError) as exc:
+        current_app.logger.error("Secure admin email guard is not configured correctly: %s", exc)
+        return {
+            "guard": "email",
+            "enabled": True,
+            "allowed": False,
+            "error": "No se pudo verificar la política de correo",
+        }, 503
+
+    normalized_email = email.strip().casefold() if isinstance(email, str) else ""
+    allowed = bool(normalized_email and normalized_email in normalized_allowlist)
+    return {
+        "guard": "email",
+        "enabled": True,
+        "allowed": allowed,
+        "error": None if allowed else "El correo no está autorizado para acceder al panel administrativo",
+    }, 200 if allowed else 403

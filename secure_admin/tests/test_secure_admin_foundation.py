@@ -17,7 +17,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 import secure_admin_manager
 from secure_admin_config import default_config
-from secure_admin_guard import require_ip_guard
+from secure_admin_guard import check_email_guard, require_ip_guard
 from secure_admin_server import app as api_app
 from secure_admin_webserver import app as web_app
 
@@ -59,6 +59,31 @@ class SecureAdminFoundationTests(unittest.TestCase):
         self.assertEqual(secure_admin_manager.load_config(), default_config())
         self.assertTrue(self.config_file.is_file())
         self.assertNotIn(b'"allowed_cidrs"', self.config_file.read_bytes())
+
+    def test_email_guard_compares_allowlisted_addresses_case_insensitively(self) -> None:
+        config = default_config()
+        config["guards"]["email"] = {
+            "enabled": True,
+            "allowed_emails": ["Admin@Example.com"],
+        }
+        secure_admin_manager.save_config(config)
+
+        allowed, allowed_status = check_email_guard(" admin@example.COM ")
+        denied, denied_status = check_email_guard("other@example.com")
+
+        self.assertEqual(allowed_status, 200)
+        self.assertTrue(allowed["allowed"])
+        self.assertEqual(denied_status, 403)
+        self.assertFalse(denied["allowed"])
+
+    def test_missing_email_guard_settings_are_disabled_for_existing_configs(self) -> None:
+        secure_admin_manager.save_config({"guards": {"ip": {"enabled": True}}})
+
+        result, status_code = check_email_guard("admin@example.com")
+
+        self.assertEqual(status_code, 200)
+        self.assertFalse(result["enabled"])
+        self.assertTrue(result["allowed"])
 
     def test_config_without_encryption_key_fails_explicitly(self) -> None:
         with patch.dict(os.environ, {"SECURE_ADMIN_CONFIG_KEY": ""}):

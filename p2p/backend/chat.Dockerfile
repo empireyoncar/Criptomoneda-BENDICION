@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir \
     psycopg2-binary \
     PyJWT \
     requests \
+    ecdsa \
     cryptography
 
 EXPOSE 5014

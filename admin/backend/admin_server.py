@@ -22,7 +22,12 @@ secure_admin_path = Path("/secure_admin")
 if not secure_admin_path.is_dir():
     secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
 sys.path.insert(0, str(secure_admin_path))
-from secure_admin_guard import check_email_guard, check_ssh_guard, require_ip_guard  # noqa: E402
+from secure_admin_guard import (  # noqa: E402
+    check_authenticator_guard,
+    check_email_guard,
+    check_ssh_guard,
+    require_ip_guard,
+)
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -50,6 +55,11 @@ def require_admin(func):
         )
         if ssh_status != 200:
             return jsonify(ssh_result), ssh_status
+        authenticator_result, authenticator_status = check_authenticator_guard(
+            bool(user and user.get("twofa_enabled"))
+        )
+        if authenticator_status != 200:
+            return jsonify(authenticator_result), authenticator_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -79,6 +89,16 @@ def admin_ssh_guard_check():
     result, status_code = check_ssh_guard(
         bool(user and user.get("ssh_public_key")),
         lambda: is_device_trusted(user_id, request.cookies.get("device_token")),
+    )
+    return jsonify(result), status_code
+
+
+@app.get("/CriptoBendicion/admin_api/guards/authenticator/check")
+@require_admin
+def admin_authenticator_guard_check():
+    user = get_user_by_id(session.get("user_id"))
+    result, status_code = check_authenticator_guard(
+        bool(user and user.get("twofa_enabled"))
     )
     return jsonify(result), status_code
 

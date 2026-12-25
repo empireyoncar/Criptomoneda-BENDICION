@@ -173,6 +173,72 @@ class AdministratorGuardIntegrationTests(unittest.TestCase):
         self.assertIsNone(response.get_json()["device_trusted"])
         device_lookup.assert_not_called()
 
+    def test_admin_authenticator_guard_enforces_2fa_activation_on_api_and_login(self) -> None:
+        config = default_config()
+        config["guards"]["authenticator"]["enabled"] = True
+        save_config(config)
+
+        api_client = admin_server.app.test_client()
+        with api_client.session_transaction() as session:
+            session["user_id"] = "admin-id"
+
+        with patch("admin_server.is_admin", return_value=True), patch(
+            "admin_server.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "twofa_enabled": False,
+            },
+        ):
+            denied_api = api_client.get(
+                "/CriptoBendicion/admin_api/guards/authenticator/check",
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(denied_api.status_code, 403)
+        self.assertEqual(denied_api.get_json()["guard"], "authenticator")
+        self.assertFalse(denied_api.get_json()["configured"])
+
+        login_client = admin_webserver.app.test_client()
+        with patch("admin_webserver.login_user", return_value="admin-id"), patch(
+            "admin_webserver.is_admin", return_value=True
+        ), patch(
+            "admin_webserver.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "twofa_enabled": False,
+            },
+        ):
+            denied_login = login_client.post(
+                "/CriptoBendicion/admin_login",
+                json={"email": "admin@example.com", "password": "password"},
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(denied_login.status_code, 403)
+        self.assertEqual(denied_login.get_json()["guard"], "authenticator")
+        with login_client.session_transaction() as session:
+            self.assertNotIn("user_id", session)
+
+        with patch("admin_webserver.login_user", return_value="admin-id"), patch(
+            "admin_webserver.is_admin", return_value=True
+        ), patch(
+            "admin_webserver.get_user_by_id",
+            return_value={
+                "email": "admin@example.com",
+                "role": "admin",
+                "twofa_enabled": True,
+            },
+        ):
+            allowed_login = login_client.post(
+                "/CriptoBendicion/admin_login",
+                json={"email": "admin@example.com", "password": "password"},
+                environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+            )
+
+        self.assertEqual(allowed_login.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

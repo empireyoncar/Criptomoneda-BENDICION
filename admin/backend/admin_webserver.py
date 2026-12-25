@@ -14,7 +14,11 @@ from secure_admin_guard import require_ip_guard  # noqa: E402
 
 # Importar funciones reales del backend
 from admin_manager import get_user_by_id, is_device_trusted, login_user, is_admin
-from secure_admin_guard import check_email_guard, check_ssh_guard
+from secure_admin_guard import (
+    check_authenticator_guard,
+    check_email_guard,
+    check_ssh_guard,
+)
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -59,6 +63,11 @@ def require_admin(func):
         )
         if ssh_status != 200:
             return jsonify(ssh_result), ssh_status
+        authenticator_result, authenticator_status = check_authenticator_guard(
+            bool(user and user.get("twofa_enabled"))
+        )
+        if authenticator_status != 200:
+            return jsonify(authenticator_result), authenticator_status
         return func(*args, **kwargs)
     return require_ip_guard(wrapper)
 
@@ -83,6 +92,11 @@ def admin_session():
     )
     if ssh_status != 200:
         return jsonify(ssh_result), ssh_status
+    authenticator_result, authenticator_status = check_authenticator_guard(
+        bool(user and user.get("twofa_enabled"))
+    )
+    if authenticator_status != 200:
+        return jsonify(authenticator_result), authenticator_status
 
     return jsonify({
         "user_id": user_id,
@@ -124,6 +138,15 @@ def admin_login():
         if request.is_json:
             return jsonify({"error": "No eres administrador"}), 403
         return "No eres administrador"
+
+    user = get_user_by_id(user_id)
+    authenticator_result, authenticator_status = check_authenticator_guard(
+        bool(user and user.get("twofa_enabled"))
+    )
+    if authenticator_status != 200:
+        if request.is_json:
+            return jsonify(authenticator_result), authenticator_status
+        return authenticator_result["error"], authenticator_status
 
     session["user_id"] = user_id
 

@@ -16,14 +16,15 @@ backend/secure_admin_manager.py
 backend/secure_admin_config.py
   Define valores iniciales y lee rutas y variables de entorno. La clave de
   cifrado solo se recibe desde el entorno del servidor. Los valores iniciales
-  incluyen guards IP y email separados.
+  incluyen guards IP, email, SSH y autenticador separados.
 
 backend/secure_admin_guard.py
   Resuelve la IP cliente confiando en X-Real-IP solo desde un proxy autorizado,
   valida IP y compara emails contra la lista autorizada cifrada. Cada guard
   devuelve su decisión por separado y falla cerrado si está mal configurado.
   El guard SSH comprueba que la cuenta tenga clave registrada y que el token
-  de este dispositivo esté vigente.
+  de este dispositivo esté vigente. El guard autenticador exige que la cuenta
+  tenga 2FA activado; no solicita ni valida un código TOTP en el login Admin.
 
 frontend/guard_ip.js
   Consulta la API para mostrar el resultado de la comprobación. Es solo UX; no
@@ -36,6 +37,10 @@ frontend/guard_email.js
 secure_admin/frontend/guard_ssh.js
   Consulta la ruta autenticada del Admin central y muestra si la cuenta
   tiene una clave SSH y el dispositivo actual está verificado.
+
+secure_admin/frontend/guard_authenticator.js
+  Consulta la ruta autenticada del Admin central y muestra si la cuenta tiene
+  2FA activado. Es solo informativo; la decisión se toma en el backend.
 
 frontend/index.html
   Página inicial temporal del módulo y estado del guard IP.

@@ -12,6 +12,8 @@ Guard de email: se aplica despues de autenticar la cuenta admin si esta
 habilitado en la configuracion cifrada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: si esta habilitado, exige que la cuenta tenga 2FA activado.
+No pide codigo TOTP en este login.
 
 Nombre visible: Panel Admin - BENDICION
 Ruta: /CriptoBendicion/admin/
@@ -21,6 +23,7 @@ Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
 Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: exige que la cuenta tenga 2FA activado si esta habilitado.
 
 Nombre visible: Mint - Panel Admin
 Ruta: /CriptoBendicion/admin/mint
@@ -30,6 +33,7 @@ Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
 Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: exige que la cuenta tenga 2FA activado si esta habilitado.
 
 Nombre visible: Cambio de Contraseña de Usuarios
 Ruta: /CriptoBendicion/admin/password
@@ -39,6 +43,7 @@ Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
 Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: exige que la cuenta tenga 2FA activado si esta habilitado.
 
 Nombre visible: Edicion de Informacion del Usuario
 Ruta: /CriptoBendicion/admin/info
@@ -48,6 +53,7 @@ Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
 Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: exige que la cuenta tenga 2FA activado si esta habilitado.
 
 Nombre visible: Seguridad Avanzada de Usuarios
 Ruta: /CriptoBendicion/admin/secure
@@ -57,6 +63,7 @@ Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
 Guard de email: aplica el allowlist cifrado a la cuenta admin autenticada.
 Guard SSH: requiere clave registrada y dispositivo verificado si esta
 habilitado en la configuracion cifrada.
+Guard autenticador: exige que la cuenta tenga 2FA activado si esta habilitado.
 
 KYC
 ---
@@ -127,11 +134,12 @@ consulta su estado para informar el resultado en la interfaz. JavaScript no es
 la barrera de seguridad: una denegacion del backend impide servir la pagina o
 procesar la operacion aunque el navegador modifique o quite el script.
 
-Los guards email y SSH se configuran de forma independiente y cifrada y se
-aplican en el Admin central. El guard SSH reutiliza la clave y la confianza del
-dispositivo ya registradas. La aplicacion a KYC, DON, Blockchain y P2P requiere
-integrar la identidad autenticada de cada modulo. El guard autenticador se
-agregara en una fase posterior.
+Los guards email, SSH y autenticador se configuran de forma independiente y
+cifrada y se aplican en el Admin central. El guard SSH reutiliza la clave y la
+confianza del dispositivo ya registradas. El guard autenticador solo exige que
+2FA este activado; no valida un codigo TOTP en el login Admin. La aplicacion a
+KYC, DON, Blockchain y P2P requiere integrar la identidad autenticada de cada
+modulo.
 
 Despliegue P2P
 --------------

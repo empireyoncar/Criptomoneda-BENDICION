@@ -27,6 +27,9 @@ def default_config() -> dict[str, object]:
             "ssh": {
                 "enabled": False,
             },
+            "authenticator": {
+                "enabled": False,
+            },
         }
     }
 

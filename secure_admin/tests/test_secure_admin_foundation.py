@@ -17,7 +17,12 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 import secure_admin_manager
 from secure_admin_config import default_config
-from secure_admin_guard import check_email_guard, check_ssh_guard, require_ip_guard
+from secure_admin_guard import (
+    check_authenticator_guard,
+    check_email_guard,
+    check_ssh_guard,
+    require_ip_guard,
+)
 from secure_admin_server import app as api_app
 from secure_admin_webserver import app as web_app
 
@@ -110,6 +115,25 @@ class SecureAdminFoundationTests(unittest.TestCase):
         self.assertEqual(status_code, 200)
         self.assertFalse(result["enabled"])
         self.assertTrue(result["allowed"])
+
+    def test_authenticator_guard_requires_2fa_activation_only_when_enabled(self) -> None:
+        secure_admin_manager.save_config({"guards": {"ip": {"enabled": True}}})
+        legacy_result, legacy_status = check_authenticator_guard(False)
+
+        self.assertEqual(legacy_status, 200)
+        self.assertFalse(legacy_result["enabled"])
+
+        config = default_config()
+        config["guards"]["authenticator"]["enabled"] = True
+        secure_admin_manager.save_config(config)
+
+        unconfigured, unconfigured_status = check_authenticator_guard(False)
+        configured, configured_status = check_authenticator_guard(True)
+
+        self.assertEqual(unconfigured_status, 403)
+        self.assertFalse(unconfigured["allowed"])
+        self.assertEqual(configured_status, 200)
+        self.assertTrue(configured["allowed"])
 
     def test_config_without_encryption_key_fails_explicitly(self) -> None:
         with patch.dict(os.environ, {"SECURE_ADMIN_CONFIG_KEY": ""}):

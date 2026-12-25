@@ -193,3 +193,48 @@ def check_ssh_guard(
             else "Verifica este dispositivo con tu clave privada SSH"
         ),
     }, 200 if allowed else 403
+
+
+def check_authenticator_guard(twofa_enabled: bool) -> tuple[dict[str, Any], int]:
+    try:
+        config = load_config()
+        guards = config.get("guards")
+        settings = guards.get("authenticator") if isinstance(guards, dict) else None
+        if settings is None:
+            return {
+                "guard": "authenticator",
+                "enabled": False,
+                "allowed": True,
+                "configured": twofa_enabled,
+            }, 200
+        if not isinstance(settings, dict) or type(settings.get("enabled")) is not bool:
+            raise RuntimeError("Encrypted secure_admin config has invalid authenticator guard settings")
+
+        enabled = settings["enabled"]
+        if not enabled:
+            return {
+                "guard": "authenticator",
+                "enabled": False,
+                "allowed": True,
+                "configured": twofa_enabled,
+            }, 200
+    except (OSError, RuntimeError, ValueError) as exc:
+        current_app.logger.error("Secure admin authenticator guard is not configured correctly: %s", exc)
+        return {
+            "guard": "authenticator",
+            "enabled": True,
+            "allowed": False,
+            "error": "No se pudo verificar la política del autenticador",
+        }, 503
+
+    return {
+        "guard": "authenticator",
+        "enabled": True,
+        "allowed": bool(twofa_enabled),
+        "configured": bool(twofa_enabled),
+        "error": (
+            None
+            if twofa_enabled
+            else "Activa la verificación 2FA en tu cuenta antes de acceder al panel administrativo"
+        ),
+    }, 200 if twofa_enabled else 403

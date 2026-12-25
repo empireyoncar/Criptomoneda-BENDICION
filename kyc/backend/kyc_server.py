@@ -1,11 +1,19 @@
 from __future__ import annotations
 
+from pathlib import Path
+import sys
 from typing import Any
 
 from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 
 import kyc
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -100,6 +108,7 @@ def get_doc(user_id: str, filename: str):
 
 
 @app.get("/admin/requests")
+@require_ip_guard
 def admin_list_requests():
     try:
         rows = kyc.list_kyc_requests()
@@ -109,6 +118,7 @@ def admin_list_requests():
 
 
 @app.get("/admin/request/<user_id>")
+@require_ip_guard
 def admin_get_request(user_id: str):
     try:
         detail = kyc.get_user_kyc_detail(user_id)
@@ -120,6 +130,7 @@ def admin_get_request(user_id: str):
 
 
 @app.post("/admin/decision")
+@require_ip_guard
 def admin_decision():
     try:
         payload = _json_body()

@@ -5,7 +5,12 @@ import sys
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from blockchain import Blockchain
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 # Import signature verification
 # In local workspace the file is under Blockchain/bakend, but in container it is /app/blockchain_server.py.
@@ -17,6 +22,7 @@ else:
 
 sys.path.insert(0, str(root_dir / "criptografia"))
 sys.path.insert(0, "/app/criptografia")
+from blockchain import Blockchain
 from firma_digital import verificar_firma
 from blockchain_crypto import hash_sha256
 
@@ -204,6 +210,7 @@ def send_tx():
 #   MINT (CREAR MONEDAS) 
 # ============================================================
 @app.route("/mint", methods=["POST"])
+@require_ip_guard
 def mint():
     # LOG 1 — Ver datos crudos que llegan desde admin
     print("BLOCKCHAIN RAW BODY:", request.data)
@@ -244,6 +251,7 @@ def mint():
 #   INICIALIZAR SUMINISTRO (10,000 monedas a treasury)
 # ============================================================
 @app.route("/initialize_supply", methods=["POST"])
+@require_ip_guard
 def initialize_supply():
     """
     ONE-TIME: Create 10,000 initial BENDICION tokens.

@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from functools import wraps
 import ipaddress
 from typing import Any
 
-from flask import current_app, request
+from flask import current_app, jsonify, request
 
 from secure_admin_config import get_trusted_proxy_cidrs
 from secure_admin_manager import load_config
-
-
-def all_guards_pass(results: Mapping[str, object]) -> bool:
-    """Approve only a non-empty set of explicit, successful guard results."""
-    return bool(results) and all(result is True for result in results.values())
 
 
 def _client_ip() -> str | None:
@@ -85,3 +80,15 @@ def check_ip_guard() -> tuple[dict[str, Any], int]:
         "allowed": allowed,
         "error": None if allowed else "Acceso permitido solo desde una red interna autorizada",
     }, 200 if allowed else 403
+
+
+def require_ip_guard(func):
+    """Apply the IP policy to one route without combining other guard checks."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        result, status_code = check_ip_guard()
+        if status_code != 200:
+            return jsonify(result), status_code
+        return func(*args, **kwargs)
+
+    return wrapper

@@ -2,7 +2,15 @@ from flask import Flask, render_template, request, session, redirect, jsonify
 from flask_cors import CORS
 from jinja2 import FileSystemLoader, ChoiceLoader
 from functools import wraps
+from pathlib import Path
+import sys
 import requests
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 # Importar funciones reales del backend
 from admin_manager import login_user, is_admin
@@ -41,12 +49,13 @@ def require_admin(func):
         if not is_admin(user_id):
             return redirect("/CriptoBendicion/admin/login")
         return func(*args, **kwargs)
-    return wrapper
+    return require_ip_guard(wrapper)
 
 #============================================================
 #   SESIÓN DE ADMINISTRADOR
 #===========================================================
 @app.get("/CriptoBendicion/admin/session")
+@require_ip_guard
 def admin_session():
     user_id = session.get("user_id")
 
@@ -61,11 +70,13 @@ def admin_session():
 #   LOGIN
 # ============================================================
 @app.route("/CriptoBendicion/admin/login")
+@require_ip_guard
 def login_page():
     return render_template("login.html")
 
 
 @app.route("/CriptoBendicion/admin_login", methods=["POST"])
+@require_ip_guard
 def admin_login():
     try:
         if request.is_json:
@@ -105,6 +116,7 @@ def admin_login():
 
 
 @app.route("/CriptoBendicion/admin/logout")
+@require_ip_guard
 def logout():
     session.clear()
     return redirect("/CriptoBendicion/admin/login")

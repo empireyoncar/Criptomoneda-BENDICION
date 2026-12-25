@@ -1,8 +1,17 @@
 """Web server for P2P frontend pages."""
 
+from pathlib import Path
+import sys
+
 from flask import Flask, abort, render_template, send_file, send_from_directory
 from flask_cors import CORS
 from jinja2 import ChoiceLoader, FileSystemLoader
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -63,11 +72,13 @@ def p2p_orders_online():
 
 
 @app.route("/p2p/disputas")
+@require_ip_guard
 def p2p_disputas():
     return render_template("disputas1.html")
 
 
 @app.route("/p2p/panel-disputas")
+@require_ip_guard
 def p2p_panel_disputas():
     return render_template("paneldisputas.html")
 

@@ -1,0 +1,122 @@
+Paginas administrativas
+=======================
+
+Admin central
+-------------
+
+Nombre visible: Login Administrador - BENDICION
+Ruta: /CriptoBendicion/admin/login
+Backend: admin_web, ruta admin_login y pagina de login.
+Guard de IP: require_ip_guard en el servidor.
+
+Nombre visible: Panel Admin - BENDICION
+Ruta: /CriptoBendicion/admin/
+Plantilla: admin/frontend/admin.html
+Backend: admin_web.
+Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+
+Nombre visible: Mint - Panel Admin
+Ruta: /CriptoBendicion/admin/mint
+Plantilla: admin/frontend/mint.html
+Backend: admin_web.
+Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+
+Nombre visible: Cambio de Contraseña de Usuarios
+Ruta: /CriptoBendicion/admin/password
+Plantilla: admin/frontend/password.html
+Backend: admin_web.
+Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+
+Nombre visible: Edicion de Informacion del Usuario
+Ruta: /CriptoBendicion/admin/info
+Plantilla: admin/frontend/info.html
+Backend: admin_web.
+Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+
+Nombre visible: Seguridad Avanzada de Usuarios
+Ruta: /CriptoBendicion/admin/secure
+Plantilla: admin/frontend/secure.html
+Backend: admin_web.
+Guard de IP: require_ip_guard aplicado por la proteccion de pagina admin.
+
+KYC
+---
+
+Nombre visible: Panel Admin KYC
+Ruta: /CriptoBendicion/kyc/admin
+Plantilla: kyc/fronttend/admin_kyc.html
+Backend: kyc_web; sus rutas admin API tambien ejecutan el guard IP.
+
+DON
+---
+
+Nombre visible: Panel Administrador - Token DON
+Ruta: /CriptoBendicion/don/admin
+Plantilla: token/frontend/admin_don.html
+Backend: don_web; las operaciones administrativas DON protegidas aplican el
+guard IP en don_api.
+
+Nombre visible: Historial Global DON
+Ruta: /CriptoBendicion/don/admin/history
+Plantilla: token/frontend/admin_don_history.html
+Backend: don_web y la ruta /don/history en don_api.
+
+Secure Admin
+------------
+
+Nombre visible: Modulo Secure Admin
+Ruta: /CriptoBendicion/secure_admin/
+Plantilla: secure_admin/frontend/index.html
+Backend: secure_admin_web y secure_admin_api.
+
+Blockchain
+----------
+
+Operaciones administrativas desde la pagina Mint del Admin:
+- POST /mint en blockchain_api: protegido por require_ip_guard.
+- POST /initialize_supply en blockchain_api: protegido por require_ip_guard.
+
+La ruta /commit no lleva el guard IP porque tambien la utiliza el flujo normal
+de operaciones P2P; la API P2P aplica el guard en sus propias rutas de disputa
+administrativas.
+
+Disputas P2P
+------------
+
+Nombre visible: Panel de Disputas P2P
+Ruta: /CriptoBendicion/p2p/panel-disputas
+Plantilla: p2p/frontend/paneldisputas.html
+Backend: p2p_web; la pagina y las rutas administrativas API llevan guard IP.
+
+Nombre visible: Gestion de disputa P2P
+Ruta: /CriptoBendicion/p2p/disputas
+Plantilla: p2p/frontend/disputas1.html
+Backend: p2p_web; la pagina y las rutas administrativas API llevan guard IP.
+
+API administrativa protegida: GET /disputes, GET /disputes/<order_id> y
+POST /orders/<order_id>/dispute/resolve en p2p_api. El guard tambien se aplica
+al chat WebSocket cuando la conexion se identifica como administrador. Las
+funciones compartidas con usuarios (abrir disputa, chat y /commit) no se
+bloquean globalmente.
+
+Comportamiento de guards
+------------------------
+
+Cada guard se ejecuta de manera independiente. El guard IP del backend se
+aplica individualmente a las rutas de pagina o API administrativas; guard_ip.js
+consulta su estado para informar el resultado en la interfaz. JavaScript no es
+la barrera de seguridad: una denegacion del backend impide servir la pagina o
+procesar la operacion aunque el navegador modifique o quite el script.
+
+Los controles de email, SSH y autenticador se agregaran como guards separados
+en sus fases respectivas; este inventario no afirma que ya esten habilitados
+en todos estos modulos.
+
+Despliegue P2P
+--------------
+
+El Compose independiente de P2P usa el volumen de configuracion cifrada creado
+por el Compose principal. Configurar SECURE_ADMIN_P2P_TRUSTED_PROXY_CIDRS con
+el CIDR exacto del peer de Nginx en la red Docker de P2P, ademas de
+SECURE_ADMIN_CONFIG_KEY. No copiar automaticamente el CIDR de otra red: el
+guard rechaza X-Real-IP si el peer no es de confianza.

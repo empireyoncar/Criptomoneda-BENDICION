@@ -11,8 +11,16 @@ from admin_manager import (
     update_user_password,
 )
 from functools import wraps
+from pathlib import Path
 import requests
 import json
+import sys
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = "clave-super-secreta-123"
@@ -31,7 +39,7 @@ def require_admin(func):
         if not is_admin(user_id):
             return redirect("/CriptoBendicion/admin/login")
         return func(*args, **kwargs)
-    return wrapper
+    return require_ip_guard(wrapper)
 
 # ============================================================
 #   LISTA DE USUARIOS

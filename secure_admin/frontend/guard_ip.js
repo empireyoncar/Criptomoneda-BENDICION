@@ -1,8 +1,14 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const status = document.getElementById("ipGuardStatus");
-  if (!status) return;
+  let status = document.getElementById("ipGuardStatus");
+  if (!status) {
+    status = document.createElement("p");
+    status.id = "ipGuardStatus";
+    status.setAttribute("role", "status");
+    status.style.cssText = "text-align:center;padding:8px;font-weight:bold";
+    document.body.prepend(status);
+  }
 
   try {
     const response = await fetch("/CriptoBendicion/secure_admin_api/guards/ip/check", {

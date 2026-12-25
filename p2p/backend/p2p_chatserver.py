@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import threading
+from pathlib import Path
+import sys
 from collections import defaultdict
 from typing import Any
 
@@ -12,6 +14,12 @@ import jwt
 from flask import Flask, request
 from flask_cors import CORS
 from flask_sock import Sock
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import check_ip_guard  # noqa: E402
 
 import p2p
 
@@ -69,6 +77,12 @@ def ws_order_chat(ws, order_id: str):
 
     try:
         user_id = _resolve_user_id()
+        if _is_admin_user(user_id):
+            guard_result, guard_status = check_ip_guard()
+            if guard_status != 200:
+                ws.send(json.dumps({"type": "error", "error": guard_result["error"]}))
+                ws.close()
+                return
         if not p2p.is_order_participant(order_id, user_id) and not _is_admin_user(user_id):
             ws.send(json.dumps({"type": "error", "error": "No autorizado para esta orden"}))
             ws.close()

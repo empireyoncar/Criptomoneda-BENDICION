@@ -1,8 +1,17 @@
 """Web server for KYC frontend pages."""
 
+from pathlib import Path
+import sys
+
 from flask import Flask, render_template, request, send_file
 from flask_cors import CORS
 from jinja2 import ChoiceLoader, FileSystemLoader
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -28,12 +37,6 @@ app.jinja_loader = ChoiceLoader([
     FileSystemLoader("/app/kyc/fronttend"),
 ])
 
-
-def _get_client_ip():
-    forwarded_for = request.headers.get("X-Forwarded-For", "")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    return request.remote_addr or ""
 
 @app.route("/kyc")
 @app.route("/kyc/")
@@ -63,10 +66,8 @@ def kyc_telefono():
 
 
 @app.route("/kyc/admin")
+@require_ip_guard
 def admin_kyc_page():
-    client_ip = _get_client_ip()
-    if not client_ip.startswith("192.168."):
-        return "Acceso permitido solo desde la red interna", 403
     return render_template("admin_kyc.html")
 
 

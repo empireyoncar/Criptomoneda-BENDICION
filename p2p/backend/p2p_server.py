@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import threading
 import time
+from pathlib import Path
+import sys
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 import p2p
 from blockchain_client import BlockchainError, get_connection_status
@@ -279,6 +287,7 @@ def api_open_dispute(order_id: str):
 
 
 @app.post("/orders/<order_id>/dispute/resolve")
+@require_ip_guard
 def api_resolve_dispute(order_id: str):
     try:
         payload = _json_body()
@@ -370,6 +379,7 @@ def api_update_profile(user_id: str):
 
 
 @app.get("/disputes")
+@require_ip_guard
 def api_list_disputes():
     try:
         requester_user_id = str(request.args.get("requester_user_id", "")).strip()
@@ -384,6 +394,7 @@ def api_list_disputes():
 
 
 @app.get("/disputes/<order_id>")
+@require_ip_guard
 def api_get_dispute(order_id: str):
     try:
         requester_user_id = str(request.args.get("requester_user_id", "")).strip()

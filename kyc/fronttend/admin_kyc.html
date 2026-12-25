@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Admin KYC</title>
+  <script src="/CriptoBendicion/secure_admin/guard_ip.js" defer></script>
   <style>
     body { background:#0b0e11; color:#eaecef; font-family:Arial, sans-serif; margin:0; padding:20px; }
     .wrap { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:1.15fr 1fr; gap:14px; }
@@ -30,6 +31,7 @@
   <script src="/CriptoBendicion/seguridad/guard.js"></script>
 </head>
 <body>
+  <p id="ipGuardStatus" role="status">Comprobando acceso de red...</p>
   <div class="topbar">
     <h1>Panel Admin KYC</h1>
     <button class="btn-back" onclick="goCentralAdmin()">Volver al Admin central</button>

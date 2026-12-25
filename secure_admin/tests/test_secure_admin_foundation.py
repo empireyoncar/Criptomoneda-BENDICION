@@ -10,13 +10,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from cryptography.fernet import Fernet
+from flask import Flask
 
 BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
 import secure_admin_manager
 from secure_admin_config import default_config
-from secure_admin_guard import all_guards_pass
+from secure_admin_guard import require_ip_guard
 from secure_admin_server import app as api_app
 from secure_admin_webserver import app as web_app
 
@@ -64,11 +65,27 @@ class SecureAdminFoundationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "SECURE_ADMIN_CONFIG_KEY"):
                 secure_admin_manager._cipher()
 
-    def test_empty_or_failed_guard_results_are_denied(self) -> None:
-        self.assertFalse(all_guards_pass({}))
-        self.assertFalse(all_guards_pass({"ip": True, "email": False}))
-        self.assertTrue(all_guards_pass({"ip": True, "email": True}))
-        self.assertFalse(all_guards_pass({"ip": 1}))
+    def test_ip_guard_decorator_protects_each_route_independently(self) -> None:
+        app = Flask(__name__)
+
+        @app.get("/admin")
+        @require_ip_guard
+        def admin_page():
+            return "admin page"
+
+        client = app.test_client()
+        allowed = client.get(
+            "/admin",
+            environ_overrides={"REMOTE_ADDR": "192.168.1.199"},
+        )
+        denied = client.get(
+            "/admin",
+            environ_overrides={"REMOTE_ADDR": "8.8.8.8"},
+        )
+
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(denied.status_code, 403)
+        self.assertEqual(denied.get_json()["guard"], "ip")
 
     def test_ip_guard_allows_private_and_denies_public_ip(self) -> None:
         client = api_app.test_client()

@@ -1,7 +1,16 @@
+from pathlib import Path
+import sys
+
 import requests
 from flask import Flask, render_template, request, redirect, send_file
 from flask_cors import CORS
 from jinja2 import FileSystemLoader, ChoiceLoader
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -73,13 +82,8 @@ def verificar_admin_central():
     return None
     
 @app.route("/don/admin")
+@require_ip_guard
 def don_admin():
-    client_ip = request.remote_addr or ""
-
-    # Mantener protección por IP interna
-    if not client_ip.startswith("192.168."):
-        return "Acceso permitido solo desde la red interna", 403
-
     # Comprobar sesión administrativa
     admin_user_id = verificar_admin_central()
 
@@ -94,12 +98,8 @@ def don_admin():
     )
 
 @app.route("/don/admin/history")
+@require_ip_guard
 def don_admin_history():
-    client_ip = request.remote_addr
-
-    if not client_ip.startswith("192.168."):
-        return "Acceso permitido solo desde la red interna", 403
-
     return render_template("admin_don_history.html")
 
 @app.route("/don/seguridad/guard.js")

@@ -58,6 +58,16 @@ server {
         proxy_cookie_domain localhost $host;
     }
 
+    # El endpoint del formulario de login admin no está bajo /admin/.
+    # La coincidencia exacta evita que caiga en la ruta genérica de usuarios.
+    location = /CriptoBendicion/admin_login {
+        proxy_pass http://127.0.0.1:5011;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     # ============================================================
     # FRONTEND USUARIOS (puerto 5000)
     # Ruta oculta: /CriptoBendicion/

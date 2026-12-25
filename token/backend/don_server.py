@@ -1,8 +1,17 @@
+from pathlib import Path
+import sys
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import don  # tu backend del token
 from don_history import get_transactions
 from don_value import get_don_value, set_don_value
+
+secure_admin_path = Path("/secure_admin")
+if not secure_admin_path.is_dir():
+    secure_admin_path = Path(__file__).resolve().parents[2] / "secure_admin" / "backend"
+sys.path.insert(0, str(secure_admin_path))
+from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -36,6 +45,7 @@ def total_supply():
 
 
 @app.route("/don/history", methods=["GET"])
+@require_ip_guard
 def history():
     limit = request.args.get("limit", type=int)
     user_id = request.args.get("user_id")
@@ -44,6 +54,7 @@ def history():
 
 
 @app.route("/don/add", methods=["POST"])
+@require_ip_guard
 def add():
     data = _json_payload()
     missing = _missing_fields(data, ["user_id", "amount"])
@@ -70,6 +81,7 @@ def transfer():
 
 
 @app.route("/don/burn", methods=["POST"])
+@require_ip_guard
 def burn():
     data = _json_payload()
     missing = _missing_fields(data, ["user_id", "amount"])
@@ -86,6 +98,7 @@ def price():
     return jsonify({"don_value": get_don_value()})
 
 @app.route("/price/update", methods=["POST"])
+@require_ip_guard
 def update_price():
     data = _json_payload()
     try:

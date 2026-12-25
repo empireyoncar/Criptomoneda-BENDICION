@@ -4,3 +4,4 @@ jinja2
 waitress
 psycopg2-binary
 requests
+cryptography

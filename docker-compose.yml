@@ -1,5 +1,10 @@
 name: criptobendicion
 
+x-secure-admin-settings: &secure_admin_settings
+  SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+  SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
+  SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR}"
+
 services:
 
   # ============================================================
@@ -191,11 +196,16 @@ services:
   blockchain_api:
     build: ./Blockchain/bakend
     command: python blockchain_server.py
+    environment:
+      <<: *secure_admin_settings
+      PYTHONPATH: /secure_admin
     ports:
       - "5004:5004"
     volumes:
         - ./Blockchain/bakend:/app
         - ./criptografia:/app/criptografia
+        - ./secure_admin/backend:/secure_admin:ro
+        - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -225,15 +235,19 @@ services:
     build: ./admin/backend
     command: python admin_server.py
     environment:
+      <<: *secure_admin_settings
       USERS_DB_HOST: users_db
       USERS_DB_PORT: 5546
       USERS_DB_NAME: users_db
       USERS_DB_USER: users_user
       USERS_DB_PASSWORD: users_password
+      PYTHONPATH: /secure_admin
     ports:
       - "5010:5010"
     volumes:
       - ./admin/backend:/app
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -249,16 +263,20 @@ services:
     build: ./admin/backend
     command: python admin_webserver.py
     environment:
+      <<: *secure_admin_settings
       USERS_DB_HOST: users_db
       USERS_DB_PORT: 5546
       USERS_DB_NAME: users_db
       USERS_DB_USER: users_user
       USERS_DB_PASSWORD: users_password
+      PYTHONPATH: /secure_admin
     ports:
       - "5011:5011"
     volumes:
       - ./admin/backend:/app
       - ./admin/frontend:/app/frontend
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -274,15 +292,19 @@ services:
     build: ./token/backend
     command: python don_server.py
     environment:
+      <<: *secure_admin_settings
       DON_DB_HOST: don_db
       DON_DB_PORT: 5548
       DON_DB_NAME: don_db
       DON_DB_USER: don_user
       DON_DB_PASSWORD: don_password
+      PYTHONPATH: /secure_admin
     ports:
       - "5008:5008"
     volumes:
       - ./token/backend:/app
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -299,10 +321,15 @@ services:
     command: python don_webserver.py
     ports:
       - "5009:5009"
+    environment:
+      <<: *secure_admin_settings
+      PYTHONPATH: /secure_admin
     volumes:
       - ./token/backend:/app
       - ./token/frontend:/app/token/frontend
       - ./seguridad/frontend:/app/seguridad/frontend:ro
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -315,15 +342,19 @@ services:
     build: ./kyc/backend
     command: python kyc_server.py
     environment:
+      <<: *secure_admin_settings
       USERS_DB_HOST: users_db
       USERS_DB_PORT: 5546
       USERS_DB_NAME: users_db
       USERS_DB_USER: users_user
       USERS_DB_PASSWORD: users_password
+      PYTHONPATH: /secure_admin
     ports:
       - "5015:5015"
     volumes:
       - ./kyc/backend:/app
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net
@@ -340,10 +371,15 @@ services:
     command: python kyc_webserver.py
     ports:
       - "5016:5016"
+    environment:
+      <<: *secure_admin_settings
+      PYTHONPATH: /secure_admin
     volumes:
       - ./kyc/backend:/app
       - ./kyc/fronttend:/app/kyc/fronttend
       - ./seguridad/frontend:/app/seguridad/frontend:ro
+      - ./secure_admin/backend:/secure_admin:ro
+      - secure_admin_config:/data/secure_admin
     restart: always
     networks:
       - bendicion_net

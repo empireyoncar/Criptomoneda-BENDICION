@@ -115,8 +115,12 @@ en todos estos modulos.
 Despliegue P2P
 --------------
 
-El Compose independiente de P2P usa el volumen de configuracion cifrada creado
-por el Compose principal. Configurar SECURE_ADMIN_P2P_TRUSTED_PROXY_CIDRS con
-el CIDR exacto del peer de Nginx en la red Docker de P2P, ademas de
-SECURE_ADMIN_CONFIG_KEY. No copiar automaticamente el CIDR de otra red: el
-guard rechaza X-Real-IP si el peer no es de confianza.
+El Compose independiente de P2P comparte el volumen de configuracion cifrada
+con el Compose principal. Las variables de Secure Admin son opcionales para
+que el mercado y el chat normales puedan arrancar sin ellas; si faltan, las
+rutas administrativas protegidas fallan cerradas.
+
+Para habilitar tambien el acceso administrativo a traves de Nginx, configurar
+SECURE_ADMIN_CONFIG_KEY y SECURE_ADMIN_P2P_TRUSTED_PROXY_CIDRS con el CIDR
+exacto del peer de Nginx en la red Docker de P2P. No copiar automaticamente el
+CIDR de otra red: el guard rechaza X-Real-IP si el peer no es de confianza.

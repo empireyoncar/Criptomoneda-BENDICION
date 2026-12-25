@@ -1,9 +1,9 @@
 name: p2p_bendicion
 
 x-secure-admin-settings: &secure_admin_settings
-  SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:?Set SECURE_ADMIN_CONFIG_KEY in the server environment}"
+  SECURE_ADMIN_CONFIG_KEY: "${SECURE_ADMIN_CONFIG_KEY:-}"
   SECURE_ADMIN_CONFIG_FILE: /data/secure_admin/config.enc
-  SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_P2P_TRUSTED_PROXY_CIDRS:?Set the exact Nginx peer CIDR for P2P}"
+  SECURE_ADMIN_TRUSTED_PROXY_CIDRS: "${SECURE_ADMIN_P2P_TRUSTED_PROXY_CIDRS:-${SECURE_ADMIN_TRUSTED_PROXY_CIDRS:-}}"
   PYTHONPATH: /secure_admin
 
 services:
@@ -141,5 +141,4 @@ networks:
 volumes:
   p2p_postgres_data:
   secure_admin_config:
-    external: true
     name: criptobendicion_secure_admin_config

@@ -751,6 +751,9 @@ def admin_reset_security(user_id: str):
             )
 
     return jsonify({"ok": True, "reset_2fa": reset_2fa, "reset_ssh": reset_ssh, "reset_kyc": reset_kyc}), 200
+
+
+@app.get("/seguridad/2fa/status")
 def twofa_status():
     payload, err = _require_auth()
     if err:

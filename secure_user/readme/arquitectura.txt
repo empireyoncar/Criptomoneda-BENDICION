@@ -1,0 +1,42 @@
+Secure User - estructura y compatibilidad
+=========================================
+
+El backend de autenticacion ahora vive en `secure_user/backend`:
+
+- `secure_user_server.py`: crea la aplicacion Flask y registra los blueprints.
+- `secure_user_manager.py`: fachada de integracion compartida por los
+  blueprints y otros callers backend; no recibe conexiones HTTP directamente.
+- `secure_user_config.py`, `secure_user_database.py`,
+  `secure_user_credentials.py`, `secure_user_session.py` y
+  `secure_user_oauth.py`: separan configuracion, persistencia, credenciales,
+  sesion/dispositivos y comunicacion backend con Google.
+- `secure_user_verify.py`: login por correo/contrasena y TOTP, OAuth Google,
+  completar perfil, refresh y logout.
+- `secure_user_status.py`: `/seguridad/me`, y estados de 2FA y SSH.
+- `secure_user_2fa.py`: setup, enable y disable del autenticador.
+- `secure_user_ssh.py`: generar/verificar claves, confianza de dispositivos y
+  reset administrativo de seguridad.
+
+Se conservan los endpoints internos `/seguridad/...`, la base de datos
+existente y las cookies. La API sigue escuchando en el puerto 5020; Compose la
+identifica como `secure_user_api`. Se conserva el prefijo publico
+`/CriptoBendicion/secure_user_api/`; Nginx lo traduce a las rutas internas
+`/seguridad/...`.
+
+El frontend se divide en `secure_user_session.js` (login, sesión y logout),
+`secure_user_access.js` (comprobaciones de navegación y flujo SSH) y
+`guard_user.js` (API global compatible para los clientes web). Las bibliotecas
+`elliptic.min.js` y `crypto-js.min.js` se sirven desde `frontend/vendor`.
+`secure_user_webserver.py` publica esos recursos en el puerto 5021. El
+frontend se comunica con la API mediante HTTP; `secure_user_manager.py`
+centraliza los helpers compartidos por las rutas, no reemplaza los servidores
+Flask.
+
+El `usuarios_webserver` registra las rutas de las páginas 2FA/SSH en el
+servidor existente del módulo Usuarios; por eso `/verificacion` y `/ssh`
+siguen siendo atendidas por el puerto 5000. Los scripts comunes no se sirven
+desde los servidores de Usuarios, Wallet, Blockchain, DON, KYC, P2P ni Staking.
+Las vistas consumidoras los cargan desde `/CriptoBendicion/secure_user/`.
+
+No se renombra ni migra ninguna tabla o dato. La inicializacion de columnas y
+tablas existentes se mantiene en `secure_user_database.py`.

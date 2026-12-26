@@ -85,7 +85,6 @@ services:
     volumes:
       - ./backend:/app
       - ./frontend:/app/p2p/frontend
-      - ../seguridad/frontend:/app/seguridad/frontend:ro
       - ../secure_admin/backend:/secure_admin:ro
       - secure_admin_config:/data/secure_admin
     restart: always

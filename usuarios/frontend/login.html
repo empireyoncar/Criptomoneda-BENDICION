@@ -204,7 +204,9 @@
         }
         
     </style>
-    <script src="/CriptoBendicion/seguridad/guard.js"></script>
+    <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 
 <body>
@@ -259,7 +261,7 @@
 
 <script>
     // Al abrir login: limpiar sesión previa sin redirección para evitar bucles.
-    fetch("/CriptoBendicion/seguridad_api/logout", {
+    fetch("/CriptoBendicion/secure_user_api/logout", {
         method: "POST",
         credentials: "include",
     }).catch(function(){});
@@ -333,7 +335,7 @@
         }
 
         try {
-            const data = await window.SEGURIDAD_GUARD.login(emailVal, passVal, otpVal);
+            const data = await window.SECURE_USER_GUARD.login(emailVal, passVal, otpVal);
             showAlert("Login correcto", "success");
             setTimeout(() => {
                 window.location.href = "/CriptoBendicion/home";

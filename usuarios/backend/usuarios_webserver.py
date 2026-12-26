@@ -1,11 +1,19 @@
-from flask import Flask, abort, render_template, send_file, send_from_directory, request, jsonify
+from flask import Flask, render_template, request, jsonify
 from flask_cors import CORS
 from jinja2 import FileSystemLoader, ChoiceLoader
 import sys
 import os
+from pathlib import Path
 
 # Agregar el directorio actual al path para importar database
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+secure_user_backend = Path(__file__).resolve().parents[2] / "secure_user" / "backend"
+if not secure_user_backend.is_dir():
+    secure_user_backend = Path("/app/secure_user/backend")
+sys.path.insert(0, str(secure_user_backend))
+users_frontend = Path("/app/frontend")
+if not users_frontend.is_dir():
+    users_frontend = Path(__file__).resolve().parents[2] / "usuarios" / "frontend"
 
 app = Flask(__name__)
 CORS(app)
@@ -17,7 +25,9 @@ except ImportError:
     login_user = None
     register_user = None
 
-VENDOR_FILES = {"elliptic.min.js", "crypto-js.min.js"}
+from secure_user_webserver import security_frontend  # noqa: E402
+
+app.register_blueprint(security_frontend)
 
 
 @app.after_request
@@ -38,7 +48,7 @@ def set_security_headers(response):
 
 # Cargar plantillas desde usuarios/frontend
 app.jinja_loader = ChoiceLoader([
-    FileSystemLoader("/app/frontend")
+    FileSystemLoader(str(users_frontend))
 ])
 
 @app.route("/home")
@@ -52,28 +62,6 @@ def login_page():
 @app.route("/register")
 def register_page():
     return render_template("register.html")
-
-
-@app.route("/verificacion")
-def verification_2fa_page():
-    return render_template("verificacion.html")
-
-@app.route("/ssh")
-def ssh_page():
-    return render_template("ssh.html")
-
-@app.route("/seguridad/guard.js")
-@app.route("/CriptoBendicion/seguridad/guard.js")
-def usuarios_security_guard_js():
-    return send_file("/app/seguridad/frontend/guard.js", mimetype="application/javascript")
-
-
-@app.route("/seguridad/vendor/<path:filename>")
-@app.route("/CriptoBendicion/seguridad/vendor/<path:filename>")
-def usuarios_security_vendor_js(filename):
-    if filename not in VENDOR_FILES:
-        abort(404)
-    return send_from_directory("/app/seguridad/frontend/vendor", filename, mimetype="application/javascript")
 
 
 # ============================================================

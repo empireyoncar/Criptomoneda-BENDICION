@@ -1,0 +1,60 @@
+Secure User - archivos y responsabilidades
+==========================================
+
+Backend (secure_user/backend)
+-----------------------------
+- `secure_user_server.py`: entrada de la API; configura Flask, extensiones y
+  registra los blueprints.
+- `secure_user_manager.py`: fachada interna de integracion para blueprints y
+  callers backend; centraliza el acceso compartido a datos, sesion y servicios
+  externos. No sirve HTTP: el frontend llega mediante las rutas que publica
+  `secure_user_server.py`.
+- `secure_user_config.py`: variables de entorno, URLs de Google, cookies,
+  tiempos y limites.
+- `secure_user_database.py`: consultas, busqueda de usuarios y preparacion del
+  esquema de autenticacion en PostgreSQL.
+- `secure_user_credentials.py`: verificacion de contrasenas, actualizacion de
+  hashes antiguos, TOTP y bloqueo por intentos fallidos.
+- `secure_user_session.py`: validacion JWT, cookies de sesion y dispositivo,
+  y comprobacion de dispositivo SSH confiable.
+- `secure_user_oauth.py`: llamadas de servidor a Google OAuth, firma del estado
+  y vinculacion/creacion de cuentas.
+- `secure_user_verify.py`: login con correo y contrasena, comprobacion TOTP
+  obligatoria cuando esta habilitada, Google OAuth, refresh y logout.
+- `secure_user_status.py`: consulta de sesion y estados de 2FA/SSH.
+- `secure_user_2fa.py`: preparacion, activacion, desactivacion y estado de 2FA.
+- `secure_user_ssh.py`: generacion y verificacion de claves SSH, confianza de
+  dispositivo y restablecimiento administrativo de la configuracion.
+- `secure_user_webserver.py`: sirve recursos del frontend en el puerto 5021.
+  Tambien define las rutas de paginas 2FA/SSH que Usuarios registra en su
+  servidor web para conservar las URLs actuales.
+- `Dockerfile` y `requirements.txt`: imagen y dependencias Python del backend.
+
+Frontend (secure_user/frontend)
+------------------------------
+- `secure_user_session.js`: login, consulta/renovacion de sesion y logout;
+  trabaja con la cookie HttpOnly de la API y mantiene `user_id` en
+  localStorage para compatibilidad con codigo existente.
+- `secure_user_access.js`: comprobaciones de acceso para navegacion del
+  navegador, deteccion del administrador configurado y redireccion al flujo
+  SSH cuando el dispositivo aun no esta verificado.
+- `guard_user.js`: compone los dos modulos y publica `window.SECURE_USER_GUARD`,
+  usado por las paginas de los demas modulos.
+- `vendor/elliptic.min.js`: criptografia de curva `secp256k1` usada para
+  generar/verificar claves en Wallet, P2P y Staking.
+- `vendor/crypto-js.min.js`: SHA-256 para derivar direcciones y resumir
+  mensajes/payloads en esos flujos; no autentica sesiones de Secure User.
+
+Pruebas y documentacion
+-----------------------
+- `tests/test_secure_user_api.py`: pruebas de rutas, login/2FA, proteccion de
+  estado y disponibilidad de los scripts.
+- `readme/arquitectura.txt`: resumen del diseno y compatibilidad.
+- `readme/reglas de nginx de secure_user.txt`: ubicaciones publicas de Nginx.
+- `readme/composeactualsecureuser.txt`: servicios de Compose que se despliegan.
+
+Secure User es la identidad/sesion comun del sitio: Usuarios inicia/cierra
+sesion y administra 2FA/SSH; Wallet, Blockchain, DON, KYC, P2P y Staking usan
+esa sesion para asociar sus operaciones al usuario. Las comprobaciones
+JavaScript solo controlan navegacion y experiencia de usuario: cada operacion
+protegida debe validar tambien la sesion y permisos en el backend propietario.

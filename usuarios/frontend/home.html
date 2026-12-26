@@ -101,7 +101,9 @@
         .todo  { color: #f6465d; }
         .locked-features { opacity: .35; pointer-events: none; }
     </style>
-    <script src="/CriptoBendicion/seguridad/guard.js"></script>
+    <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 
 <body>
@@ -240,17 +242,17 @@
 </style>
 
 <!-- Scripts -->
-<script src="/CriptoBendicion/seguridad/vendor/elliptic.min.js"></script>
-<script src="/CriptoBendicion/seguridad/vendor/crypto-js.min.js"></script>
+<script src="/CriptoBendicion/secure_user/vendor/elliptic.min.js"></script>
+<script src="/CriptoBendicion/secure_user/vendor/crypto-js.min.js"></script>
 
 <script>
     // Seguridad: exigir login usando verificación real por cookie HttpOnly
-    window.SEGURIDAD_GUARD.requireLoginAsync().then((userId) => {
+    window.SECURE_USER_GUARD.requireLoginAsync().then((userId) => {
         if (!userId) return;
         document.getElementById("userId").textContent = userId;
 
         // Fetch full profile info (me already called inside requireLoginAsync)
-        fetch("/CriptoBendicion/seguridad_api/me", { credentials: "include" })
+        fetch("/CriptoBendicion/secure_user_api/me", { credentials: "include" })
             .then(r => r.json())
             .then(data => {
                 // If SSH is configured but device not trusted → redirect to verify
@@ -289,7 +291,7 @@
 
     // 🔥 LOGOUT: revocar cookie y limpiar localStorage
     document.getElementById("logoutBtn").onclick = () => {
-        window.SEGURIDAD_GUARD.logout("/CriptoBendicion/login");
+        window.SECURE_USER_GUARD.logout("/CriptoBendicion/login");
     };
 
     // Navegacion al modulo KYC

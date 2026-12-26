@@ -126,7 +126,9 @@
             padding: 8px;
         }
     </style>
-    <script src="/CriptoBendicion/seguridad/guard.js"></script>
+    <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
 <div class="container">
@@ -177,7 +179,7 @@
 
 <script>
 (function () {
-    const API = "/CriptoBendicion/seguridad_api";
+    const API = "/CriptoBendicion/secure_user_api";
     const alertBox = document.getElementById("alertBox");
     const statusBadge = document.getElementById("statusBadge");
     const setupCard = document.getElementById("setupCard");
@@ -283,7 +285,7 @@
         disable2FA().catch((e) => showAlert(e.message || "No se pudo desactivar 2FA"));
     };
 
-    window.SEGURIDAD_GUARD.requireLoginAsync().then(function (userId) {
+    window.SECURE_USER_GUARD.requireLoginAsync().then(function (userId) {
         if (!userId) return;
         loadStatus().catch((e) => showAlert(e.message || "No se pudo cargar estado 2FA"));
     });

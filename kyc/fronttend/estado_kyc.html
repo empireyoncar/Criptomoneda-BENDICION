@@ -23,7 +23,9 @@
     .hidden { display:none; }
     ul { margin:8px 0 0 18px; }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -60,7 +62,7 @@
 
 <script>
   const API = "/CriptoBendicion/kyc_api";
-  const userId = window.SEGURIDAD_GUARD.requireLogin();
+  const userId = window.SECURE_USER_GUARD.requireLogin();
   document.getElementById("userId").textContent = userId;
 
   function setBadge(el, status) {

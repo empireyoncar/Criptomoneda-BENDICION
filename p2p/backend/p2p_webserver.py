@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-from flask import Flask, abort, render_template, send_file, send_from_directory
+from flask import Flask, render_template
 from flask_cors import CORS
 from jinja2 import ChoiceLoader, FileSystemLoader
 
@@ -15,9 +15,6 @@ from secure_admin_guard import require_ip_guard  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
-
-VENDOR_FILES = {"elliptic.min.js", "crypto-js.min.js"}
-
 
 @app.after_request
 def set_security_headers(response):
@@ -81,20 +78,6 @@ def p2p_disputas():
 @require_ip_guard
 def p2p_panel_disputas():
     return render_template("paneldisputas.html")
-
-
-@app.route("/p2p/seguridad/guard.js")
-@app.route("/CriptoBendicion/p2p/seguridad/guard.js")
-def p2p_security_guard_js():
-    return send_file("/app/seguridad/frontend/guard.js", mimetype="application/javascript")
-
-
-@app.route("/seguridad/vendor/<path:filename>")
-@app.route("/CriptoBendicion/seguridad/vendor/<path:filename>")
-def p2p_security_vendor_js(filename):
-    if filename not in VENDOR_FILES:
-        abort(404)
-    return send_from_directory("/app/seguridad/frontend/vendor", filename, mimetype="application/javascript")
 
 
 if __name__ == "__main__":

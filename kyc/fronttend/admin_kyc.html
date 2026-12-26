@@ -28,7 +28,9 @@
     textarea { width:100%; min-height:90px; background:#0f1115; color:#eaecef; border:1px solid #2b3139; border-radius:8px; padding:8px; }
     a.file { color:#f0b90b; text-decoration:none; }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
   <p id="ipGuardStatus" role="status">Comprobando acceso de red...</p>
@@ -91,7 +93,7 @@
     }
     adminId = fromPrompt;
   } else {
-    adminId = window.SEGURIDAD_GUARD.requireAdmin({ allowedAdminIds: ALLOWED_ADMINS });
+    adminId = window.SECURE_USER_GUARD.requireAdmin({ allowedAdminIds: ALLOWED_ADMINS });
   }
   let selectedUserId = "";
 

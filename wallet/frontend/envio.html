@@ -196,7 +196,9 @@
             border: 1px solid var(--success);
         }
     </style>
-    <script src="/CriptoBendicion/seguridad/guard.js"></script>
+    <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 
 <body>
@@ -255,8 +257,8 @@
     </div>
 </div>
 
-<script src="/CriptoBendicion/seguridad/vendor/elliptic.min.js"></script>
-<script src="/CriptoBendicion/seguridad/vendor/crypto-js.min.js"></script>
+<script src="/CriptoBendicion/secure_user/vendor/elliptic.min.js"></script>
+<script src="/CriptoBendicion/secure_user/vendor/crypto-js.min.js"></script>
 
 <script>
     // Partículas
@@ -348,7 +350,7 @@
     }
 
     // Seguridad: exigir login y wallet
-    const userId = window.SEGURIDAD_GUARD.requireLogin();
+    const userId = window.SECURE_USER_GUARD.requireLogin();
     document.getElementById("userId").textContent = userId;
 
     const address = localStorage.getItem("address");

@@ -135,7 +135,7 @@ services:
     volumes:
       - ./usuarios/backend:/app
       - ./usuarios/frontend:/app/frontend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
+      - ./secure_user/backend:/app/secure_user/backend:ro
     restart: always
     networks:
       - bendicion_net
@@ -184,7 +184,6 @@ services:
     volumes:
       - ./wallet/backend:/app
       - ./wallet/frontend:/app/frontend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
     restart: always
     networks:
       - bendicion_net
@@ -222,7 +221,6 @@ services:
     volumes:
       - ./Blockchain/bakend:/app
       - ./Blockchain/frontend:/app/frontend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
     restart: always
     networks:
       - bendicion_net
@@ -327,7 +325,6 @@ services:
     volumes:
       - ./token/backend:/app
       - ./token/frontend:/app/token/frontend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
       - ./secure_admin/backend:/secure_admin:ro
       - secure_admin_config:/data/secure_admin
     restart: always
@@ -377,7 +374,6 @@ services:
     volumes:
       - ./kyc/backend:/app
       - ./kyc/fronttend:/app/kyc/fronttend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
       - ./secure_admin/backend:/secure_admin:ro
       - secure_admin_config:/data/secure_admin
     restart: always
@@ -427,7 +423,6 @@ services:
     volumes:
       - ./staking/backend:/app/backend
       - ./staking/frontend:/app/frontend
-      - ./seguridad/frontend:/app/seguridad/frontend:ro
     restart: always
     networks:
       - bendicion_net
@@ -435,12 +430,12 @@ services:
       - staking_api
 
   # ============================================================
-  # SEGURIDAD (API – login/me/refresh/logout con cookies HttpOnly)
+  # SECURE USER (API – login/me/refresh/logout con cookies HttpOnly)
   # Puerto: 5020
   # ============================================================
-  seguridad_api:
-    build: ./seguridad/backend
-    command: python seguridad/backend/seguridad_server.py
+  secure_user_api:
+    build: ./secure_user/backend
+    command: python secure_user/backend/secure_user_server.py
     environment:
       USERS_DB_HOST: users_db
       USERS_DB_PORT: 5546
@@ -463,6 +458,23 @@ services:
     depends_on:
       users_db:
         condition: service_healthy
+
+  # ============================================================
+  # SECURE USER (recursos frontend compartidos)
+  # Puerto local: 5021
+  # ============================================================
+  secure_user_web:
+    build: ./secure_user/backend
+    command: python secure_user/backend/secure_user_webserver.py
+    ports:
+      - "127.0.0.1:5021:5021"
+    volumes:
+      - ./secure_user/backend:/app/secure_user/backend:ro
+      - ./secure_user/frontend:/app/secure_user/frontend:ro
+      - ./usuarios/frontend:/app/frontend:ro
+    restart: always
+    networks:
+      - bendicion_net
 
   # ============================================================
   # SECURE ADMIN (API)

@@ -1,4 +1,4 @@
-from flask import Flask, abort, render_template, jsonify, Blueprint, send_file, send_from_directory
+from flask import Flask, render_template, jsonify, Blueprint
 from flask_cors import CORS
 from jinja2 import FileSystemLoader, ChoiceLoader
 
@@ -14,9 +14,6 @@ staking_api = Blueprint("staking_api", __name__)
 # ============================================================
 app = Flask(__name__)
 CORS(app)
-
-VENDOR_FILES = {"elliptic.min.js", "crypto-js.min.js"}
-
 
 @app.after_request
 def set_security_headers(response):
@@ -69,20 +66,6 @@ def staking_radar_page():
 @app.route("/staking/calendario_salida")
 def staking_calendar_page():
     return render_template("calendario_salida.html")
-
-
-@app.route("/staking/seguridad/guard.js")
-@app.route("/CriptoBendicion/staking/seguridad/guard.js")
-def staking_security_guard_js():
-    return send_file("/app/seguridad/frontend/guard.js", mimetype="application/javascript")
-
-
-@app.route("/seguridad/vendor/<path:filename>")
-@app.route("/CriptoBendicion/seguridad/vendor/<path:filename>")
-def staking_security_vendor_js(filename):
-    if filename not in VENDOR_FILES:
-        abort(404)
-    return send_from_directory("/app/seguridad/frontend/vendor", filename, mimetype="application/javascript")
 
 
 # ============================================================

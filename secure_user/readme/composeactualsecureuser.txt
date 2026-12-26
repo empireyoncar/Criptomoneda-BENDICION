@@ -1,0 +1,53 @@
+Compose actual - Secure User
+============================
+
+Estos son los dos servicios del archivo raiz `docker-compose.yml`. El servicio
+de API requiere que `users_db` este saludable. El servicio web solo publica
+archivos estaticos; Nginx llega a el por localhost.
+
+    secure_user_api:
+      build: ./secure_user/backend
+      command: python secure_user/backend/secure_user_server.py
+      environment:
+        USERS_DB_HOST: users_db
+        USERS_DB_PORT: 5546
+        USERS_DB_NAME: users_db
+        USERS_DB_USER: users_user
+        USERS_DB_PASSWORD: users_password
+        CRIPTO_JWT_SECRET: "${CRIPTO_JWT_SECRET}"
+        SECURE_COOKIE: "true"
+        ALLOWED_ORIGINS: "https://empireyoncar.duckdns.org"
+        ALLOWED_ADMIN_IDS: "001,jonatan salazar"
+        GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
+        GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
+      ports:
+        - "5020:5020"
+      volumes:
+        - .:/app
+      restart: always
+      networks:
+        - bendicion_net
+      depends_on:
+        users_db:
+          condition: service_healthy
+
+    secure_user_web:
+      build: ./secure_user/backend
+      command: python secure_user/backend/secure_user_webserver.py
+      ports:
+        - "127.0.0.1:5021:5021"
+      volumes:
+        - ./secure_user/backend:/app/secure_user/backend:ro
+        - ./secure_user/frontend:/app/secure_user/frontend:ro
+        - ./usuarios/frontend:/app/frontend:ro
+      restart: always
+      networks:
+        - bendicion_net
+
+Required environment variables are managed in the server `.env` or shell
+environment; do not put real JWT or Google credentials in this document.
+`secure_user_web` needs the Usuarios frontend mount only to render the existing
+2FA/SSH pages. The static scripts and vendor files come from
+`secure_user/frontend`. La ruta publica de la API es
+`/CriptoBendicion/secure_user_api/`; debe configurarse en Nginx para enviarla
+al puerto 5020 con el prefijo interno `/seguridad/`.

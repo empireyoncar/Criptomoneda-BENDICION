@@ -45,11 +45,13 @@
   </div>
 </div>
 
-<script src="/CriptoBendicion/seguridad/guard.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 <script>
   const API = "/CriptoBendicion/p2p_api";
-  const adminId = window.SEGURIDAD_GUARD
-    ? window.SEGURIDAD_GUARD.requireAdmin({
+  const adminId = window.SECURE_USER_GUARD
+    ? window.SECURE_USER_GUARD.requireAdmin({
         userLoginPath: "/CriptoBendicion/login",
         adminLoginPath: "/CriptoBendicion/admin/login",
         allowedAdminIds: ["1ef26f78-e300-46f7-afca-d620376b8b90", "jonatan Antonio Salazar Gil"],

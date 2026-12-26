@@ -169,7 +169,9 @@
             border: 1px solid var(--success);
         }
     </style>
-    <script src="/CriptoBendicion/seguridad/guard.js"></script>
+    <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 
 <body>
@@ -265,7 +267,7 @@
     }
 
     /* 🔐 LOGIN */
-    const userId = window.SEGURIDAD_GUARD.requireLogin();
+    const userId = window.SECURE_USER_GUARD.requireLogin();
 
     /* 🟦 ESTADO GENERAL */
     document.getElementById("btnStatus").onclick = async () => {

@@ -1,0 +1,67 @@
+Nginx - Secure User
+===================
+
+Secure User usa dos procesos Docker:
+- API de autenticacion: 127.0.0.1:5020
+- JavaScript compartido y vendor: 127.0.0.1:5021
+
+Agregar estas ubicaciones al mismo bloque `server` HTTPS que ya sirve
+`empireyoncar.duckdns.org`. Estas reglas publican la API como
+`/CriptoBendicion/secure_user_api/` y los scripts/vendor como
+`/CriptoBendicion/secure_user/`.
+
+    location ^~ /CriptoBendicion/secure_user_api/ {
+        proxy_pass http://127.0.0.1:5020/seguridad/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        proxy_cookie_path / /;
+        proxy_cookie_domain localhost $host;
+    }
+
+    location ^~ /CriptoBendicion/secure_user/ {
+        proxy_pass http://127.0.0.1:5021/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+OAuth Google usa una URL callback propia, configurada en
+`GOOGLE_REDIRECT_URI` y registrada también en Google Cloud:
+
+    https://empireyoncar.duckdns.org/CriptoBendicion/auth/google/callback
+
+Si esa URL no tiene ya una ubicacion Nginx, agregar:
+
+    location = /CriptoBendicion/auth/google/callback {
+        proxy_pass http://127.0.0.1:5020/seguridad/auth/google/callback;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+Nginx traduce el prefijo publico nuevo a las rutas internas Flask
+`/seguridad/...`; no renombres esas rutas internas como parte de este cambio.
+Si el Nginx actual tiene una ubicacion `/CriptoBendicion/seguridad_api/`,
+reemplazala por la regla nueva y recarga Nginx.
+Las cookies de sesion usan `Path=/`, `HttpOnly`, `Secure` y `SameSite=Lax`.
+
+Validar y recargar Nginx despues de instalar la configuracion:
+
+    sudo nginx -t
+    sudo systemctl reload nginx
+
+Comprobar en el navegador que estos recursos respondan HTTP 200:
+
+    /CriptoBendicion/secure_user/secure_user_session.js
+    /CriptoBendicion/secure_user/secure_user_access.js
+    /CriptoBendicion/secure_user/guard_user.js
+    /CriptoBendicion/secure_user/vendor/elliptic.min.js
+    /CriptoBendicion/secure_user/vendor/crypto-js.min.js

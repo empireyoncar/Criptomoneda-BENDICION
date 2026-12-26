@@ -106,7 +106,9 @@
     .back-link:hover { color: var(--text); }
     .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
 <div class="wrapper">
@@ -163,7 +165,7 @@
 </div>
 
 <script>
-  const API = "/CriptoBendicion/seguridad_api";
+  const API = "/CriptoBendicion/secure_user_api";
   let redirectAfterVerify = "/CriptoBendicion/home";
 
   // Check URL param for redirect target
@@ -171,7 +173,7 @@
   if (params.get("next")) redirectAfterVerify = params.get("next");
 
   // Require login first
-  window.SEGURIDAD_GUARD.requireLoginAsync().then(userId => {
+  window.SECURE_USER_GUARD.requireLoginAsync().then(userId => {
     if (!userId) return;
     loadStatus();
   });

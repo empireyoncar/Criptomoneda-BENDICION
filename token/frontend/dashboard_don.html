@@ -107,7 +107,9 @@
       background: #c99700;
     }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 
 <body>
@@ -171,7 +173,7 @@
 </div>
 
 <script>
-  window.SEGURIDAD_GUARD.requireLogin();
+  window.SECURE_USER_GUARD.requireLogin();
 
   function resolveDonApiBase() {
     if (window.location.port === "5009") {

@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request
 from flask_cors import CORS
 from jinja2 import ChoiceLoader, FileSystemLoader
 
@@ -69,13 +69,6 @@ def kyc_telefono():
 @require_ip_guard
 def admin_kyc_page():
     return render_template("admin_kyc.html")
-
-
-@app.route("/kyc/seguridad/guard.js")
-@app.route("/CriptoBendicion/kyc/seguridad/guard.js")
-@app.route("/CriptoBendicion/seguridad/guard.js")
-def kyc_security_guard_js():
-    return send_file("/app/seguridad/frontend/guard.js", mimetype="application/javascript")
 
 
 if __name__ == "__main__":

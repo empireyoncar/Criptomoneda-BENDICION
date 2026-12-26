@@ -36,10 +36,12 @@
   </div>
 </div>
 
-<script src="/CriptoBendicion/seguridad/guard.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 <script>
-  const userId = window.SEGURIDAD_GUARD
-    ? window.SEGURIDAD_GUARD.requireLogin({ loginPath: "/CriptoBendicion/login" })
+  const userId = window.SECURE_USER_GUARD
+    ? window.SECURE_USER_GUARD.requireLogin({ loginPath: "/CriptoBendicion/login" })
     : String(localStorage.getItem("user_id") || "").trim();
   if (!userId) {
     window.location.href = "/CriptoBendicion/login";

@@ -28,7 +28,9 @@
     .warn { color:#f97316; font-size:13px; margin-top:8px; }
     .hidden { display:none; }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -113,8 +115,8 @@
 
 <script>
   const API = "/CriptoBendicion/kyc_api";
-  const SEG_API = "/CriptoBendicion/seguridad_api";
-  const userId = window.SEGURIDAD_GUARD.requireLogin();
+  const SEG_API = "/CriptoBendicion/secure_user_api";
+  const userId = window.SECURE_USER_GUARD.requireLogin();
   let profileRequired = false;
 
   document.getElementById("userId").textContent = userId;

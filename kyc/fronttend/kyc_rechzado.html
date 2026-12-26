@@ -12,7 +12,9 @@
     li { margin-bottom:8px; }
     button { margin-top:18px; width:100%; padding:11px 14px; border:none; border-radius:8px; background:#f0b90b; color:#111; font-weight:700; cursor:pointer; }
   </style>
-  <script src="/CriptoBendicion/seguridad/guard.js"></script>
+  <script src="/CriptoBendicion/secure_user/secure_user_session.js"></script>
+<script src="/CriptoBendicion/secure_user/secure_user_access.js"></script>
+<script src="/CriptoBendicion/secure_user/guard_user.js"></script>
 </head>
 <body>
   <div class="box">
@@ -26,7 +28,7 @@
 
 <script>
   const API = "/CriptoBendicion/kyc_api";
-  const userId = window.SEGURIDAD_GUARD.requireLogin();
+  const userId = window.SECURE_USER_GUARD.requireLogin();
 
   async function loadReasons() {
     const ul = document.getElementById("reasons");
